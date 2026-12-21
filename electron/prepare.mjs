@@ -18,14 +18,27 @@ cpSync(
   { recursive: true },
 );
 
-// seed database + uploads (first run copies them to the writable data dir)
-if (existsSync(path.join(root, "data"))) {
+// Never silently embed a working development/operations database in a distributable
+// installer: it can contain customer PII, session digests and private supplier
+// economics. A deliberately reviewed seed bundle may be included only when the owner
+// explicitly opts in for that build.
+if (process.env.FRAGFORGE_PACKAGE_SEED_DATA === "true" && existsSync(path.join(root, "data"))) {
   cpSync(path.join(root, "data"), path.join(out, "data"), { recursive: true });
 }
 
-// runtime keys for the packaged app (from env at package time — not committed)
+// Package only non-secret operational defaults. API keys, payment secrets,
+// session secrets and encryption keys must never be baked into distributable
+// plaintext. The laptop runtime creates protected local secrets automatically;
+// owner-approved integration values can be supplied through environment
+// variables or userData/fragforge-config.json at first-run configuration time.
 const cfg = {};
-for (const k of ["OPENAI_API_KEY", "STRIPE_SECRET_KEY"]) {
+for (const k of [
+  "APP_BASE_URL",
+  "ORDERS_FROM_EMAIL",
+  "ADMIN_ORDER_EMAIL",
+  "SHOP_PAYMENT_PROVIDER",
+  "SHOP_CHECKOUT_ENABLED",
+]) {
   if (process.env[k]) cfg[k] = process.env[k];
 }
 writeFileSync(
@@ -33,4 +46,4 @@ writeFileSync(
   JSON.stringify(cfg, null, 2),
 );
 
-console.log("dist-app ready:", Object.keys(cfg).length, "keys baked");
+console.log("dist-app ready:", Object.keys(cfg).length, "non-secret defaults packaged; no secrets or unreviewed working data baked");

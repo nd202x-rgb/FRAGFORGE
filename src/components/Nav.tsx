@@ -1,19 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isAdminUser } from "@/lib/auth";
 import { UserMenu } from "./UserMenu";
-
-const LINKS = [
-  { href: "/games", label: "Games" },
-  { href: "/squads", label: "Squads" },
-  { href: "/groups", label: "Groups" },
-  { href: "/media", label: "Media" },
-  { href: "/browse", label: "Browse" },
-  { href: "/gopro", label: "GO PRO" },
-  { href: "/gear", label: "Gear" },
-  { href: "/emulators", label: "Emulators" },
-  { href: "/connect", label: "Connect" },
-];
+import { NavMenus } from "./NavMenus";
 
 export async function Nav() {
   const user = await getCurrentUser();
@@ -28,31 +17,27 @@ export async function Nav() {
             Frag<span className="text-neon">Forge</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-mist transition-colors hover:bg-white/5 hover:text-white"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <NavMenus mode="desktop" />
         <div className="flex items-center gap-2">
+          {user && (
+            <Link href="/cart" aria-label="Cart" className="hidden h-9 items-center rounded-lg border border-edge bg-panel-2 px-3 text-xs font-bold text-mist transition hover:border-edge-bright hover:text-white sm:flex lg:hidden xl:flex">
+              Cart
+            </Link>
+          )}
+<NavMenus mode="mobile" />
           {user ? (
-            <UserMenu username={user.username} avatar={user.avatar} role={user.role} pro={user.pro} />
+            <UserMenu username={user.username} avatar={user.avatar} role={user.role} pro={user.pro} admin={isAdminUser(user)} />
           ) : (
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-mist transition-colors hover:text-white"
+                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-mist transition-colors hover:text-white sm:block"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-neon px-4 py-2 text-sm font-bold text-void transition-all hover:shadow-[0_0_20px_rgba(255,122,26,0.45)]"
+                className="rounded-lg bg-neon px-3 py-2 text-xs font-bold text-void transition-all hover:shadow-[0_0_20px_rgba(255,122,26,0.45)] sm:px-4 sm:text-sm"
               >
                 Join free
               </Link>

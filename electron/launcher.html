@@ -82,7 +82,8 @@
         ? `<code>${esc(t.url)}</code>`
         : `<code>⏳ ${t.state === "downloading" ? "first-time setup (~30s)…" : "getting your public address…"}</code>`)
       + "<b style='margin-top:10px;display:block'>Same Wi-Fi only</b>:"
-      + info.urls.map((u) => `<code>${esc(u)}</code>`).join("");
+      + info.urls.map((u) => `<code>${esc(u)}</code>`).join("")
+      + "<p style='margin-top:8px;font-size:11px;color:#a1a1aa'>Random quick-tunnel addresses are temporary reachability/demo URLs only. Store payments/webhooks require the configured stable HTTPS APP_BASE_URL or named tunnel.</p>";
     if (t.state === "error") {
       html += `<p style="margin-top:8px;color:#f87171">Internet hosting failed (${esc(t.err || "tunnel error")}) — same-Wi-Fi address still works.</p>`;
     }

@@ -118,3 +118,237 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #2a2f3f transparent;
 }
+
+/* ---------- scoped commerce admin surface ---------- */
+.admin-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 360px at 90% 0%, rgba(212, 212, 216, 0.9), transparent 58%),
+    linear-gradient(180deg, #fafafa 0%, #e4e4e7 100%);
+  color: #111113;
+}
+
+.admin-card {
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 60px -42px rgba(24, 24, 27, 0.4);
+}
+
+.admin-input,
+.admin-select,
+.admin-textarea {
+  width: 100%;
+  border: 1px solid rgba(24, 24, 27, 0.16);
+  border-radius: 0.65rem;
+  background: #ffffff;
+  color: #111113;
+  padding: 0.58rem 0.72rem;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.admin-input:focus,
+.admin-select:focus,
+.admin-textarea:focus {
+  border-color: #18181b;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+}
+
+.admin-label {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #52525b;
+  margin-bottom: 0.3rem;
+}
+
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.7rem;
+  border: 1px solid #18181b;
+  background: #18181b;
+  color: #ffffff;
+  padding: 0.58rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 750;
+  transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+}
+
+.admin-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #000000;
+}
+
+.admin-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.admin-button-secondary {
+  background: #ffffff;
+  color: #18181b;
+  border-color: rgba(24, 24, 27, 0.18);
+}
+
+.admin-button-secondary:hover:not(:disabled) {
+  background: #f4f4f5;
+}
+
+.admin-button-danger {
+  background: #ffffff;
+  color: #9f1239;
+  border-color: rgba(159, 18, 57, 0.32);
+}
+
+.admin-muted {
+  color: #71717a;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  background: #f4f4f5;
+  padding: 0.18rem 0.58rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #3f3f46;
+}
+
+/* ---------- scoped premium storefront surface ----------
+   The dark neon FragForge academy identity remains global; commerce pages opt
+   into this restrained white/silver/black visual language only inside .store-shell. */
+.store-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(1000px 420px at 90% -10%, rgba(212, 212, 216, 0.72), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f4f4f5 48%, #e7e7ea 100%);
+  color: #101013;
+  color-scheme: light;
+}
+
+.store-card {
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  border-radius: 1.15rem;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 22px 70px -52px rgba(24, 24, 27, 0.55);
+}
+
+.store-card-hover {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.store-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(24, 24, 27, 0.24);
+  box-shadow: 0 28px 80px -48px rgba(24, 24, 27, 0.7);
+}
+
+.store-input,
+.store-select,
+.store-textarea {
+  width: 100%;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #111113;
+  padding: 0.62rem 0.78rem;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.store-input:focus,
+.store-select:focus,
+.store-textarea:focus {
+  border-color: #18181b;
+  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+}
+
+.store-label {
+  display: block;
+  margin-bottom: 0.32rem;
+  color: #5f5f66;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.store-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  border: 1px solid #111113;
+  border-radius: 999px;
+  background: #111113;
+  color: #ffffff;
+  padding: 0.66rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+}
+
+.store-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #000000;
+}
+
+.store-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.store-button-secondary {
+  border-color: rgba(24, 24, 27, 0.16);
+  background: #ffffff;
+  color: #111113;
+}
+
+.store-button-secondary:hover:not(:disabled) {
+  background: #f4f4f5;
+}
+
+.store-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid rgba(24, 24, 27, 0.13);
+  border-radius: 999px;
+  background: rgba(244, 244, 245, 0.86);
+  color: #4a4a51;
+  padding: 0.22rem 0.62rem;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.store-muted {
+  color: #6f6f76;
+}
+
+.store-heading-serif {
+  letter-spacing: -0.045em;
+}
+
+.store-image-frame {
+  overflow: hidden;
+  border: 1px solid rgba(24, 24, 27, 0.09);
+  border-radius: 1rem;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.92), rgba(228,228,231,0.86));
+}
+
+.store-image-frame img {
+  transition: transform 0.35s ease;
+}
+
+.store-card-hover:hover .store-image-frame img {
+  transform: scale(1.035);
+}

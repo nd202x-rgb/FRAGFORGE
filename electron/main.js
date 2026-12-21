@@ -5,12 +5,18 @@ const fs = require("fs");
 const http = require("http");
 const https = require("https");
 const os = require("os");
+const crypto = require("crypto");
 
 const PORT = 3478;
-const BIND = "0.0.0.0"; // reachable by friends on the network
+const INTERNAL_PORT = 3480;
+// Loopback is the safe default because Cloudflare and the local browser use the
+// trusted edge on the same machine. LAN exposure is a deliberate owner opt-in;
+// plain HTTP on an untrusted network exposes the authenticated application surface.
+const BIND = process.env.FF_ELECTRON_BIND_LAN === "true" ? "0.0.0.0" : "127.0.0.1";
 const LOCAL = `http://127.0.0.1:${PORT}`;
 
 let serverProc = null;
+let edgeServer = null;
 const ONLINE_SERVER = "https://fragforge-production.up.railway.app";
 
 let mode = "local"; // "local" | "join"
@@ -74,6 +80,25 @@ async function ensureTunnelBin() {
   return bin;
 }
 
+function isStablePublicHttpsOrigin(value) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) return false;
+    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".trycloudflare.com")) return false;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      const parts = host.split(".").map(Number);
+      const [a, b] = parts;
+      if (a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254)) return false;
+    }
+    if (host === "::1" || host.startsWith("fe80:") || host.startsWith("fc") || host.startsWith("fd")) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function startTunnel() {
   if (tunnelProc || tunnelState === "downloading") return;
   tunnelState = "downloading";
@@ -81,14 +106,42 @@ function startTunnel() {
   ensureTunnelBin()
     .then((bin) => {
       tunnelState = "starting";
-      tunnelProc = spawn(bin, ["tunnel", "--url", LOCAL, "--no-autoupdate"], {
-        env: { ...process.env, NO_AUTOUPDATE: "true", TUNNEL_METRICS: "127.0.0.1:0" },
+      const ownerEnv = { ...process.env, ...loadOwnerRuntimeConfig() };
+      const namedTunnelToken = ownerEnv.CLOUDFLARE_TUNNEL_TOKEN;
+      // Quick tunnels are intentionally only a reachability/demo mechanism: their
+      // random hostname cannot be a canonical payment/webhook origin. A named
+      // tunnel token plus matching APP_BASE_URL is required for stable public use.
+      if (namedTunnelToken && !isStablePublicHttpsOrigin(ownerEnv.APP_BASE_URL)) {
+        tunnelState = "error";
+        tunnelErr = "A named tunnel requires APP_BASE_URL to be the exact stable public HTTPS origin configured for that tunnel";
+        return;
+      }
+      const args = namedTunnelToken
+        ? ["tunnel", "run", "--token", namedTunnelToken, "--no-autoupdate"]
+        : ["tunnel", "--url", LOCAL, "--no-autoupdate"];
+      tunnelProc = spawn(bin, args, {
+        env: { ...ownerEnv, NO_AUTOUPDATE: "true", TUNNEL_METRICS: "127.0.0.1:0" },
       });
       const onData = (d) => {
-        const m = String(d).match(/https:\/\/[-a-z0-9]+\.trycloudflare\.com/);
-        if (m && !tunnelUrl) {
+        const text = String(d);
+        const m = text.match(/https:\/\/[-a-z0-9]+\.trycloudflare\.com/);
+        if (!namedTunnelToken && m && !tunnelUrl) {
           tunnelUrl = m[0];
           tunnelState = "ready";
+          return;
+        }
+        if (
+          namedTunnelToken &&
+          !tunnelUrl &&
+          /(?:registered tunnel connection|connection .* registered|connected to cloudflare)/i.test(text)
+        ) {
+          // The public hostname is owned by Cloudflare Tunnel configuration, not
+          // printed as a random quick-tunnel URL. It must match APP_BASE_URL.
+          tunnelUrl = ownerEnv.APP_BASE_URL || null;
+          tunnelState = ownerEnv.APP_BASE_URL ? "ready" : "error";
+          tunnelErr = ownerEnv.APP_BASE_URL
+            ? tunnelErr
+            : "APP_BASE_URL must exactly match the named tunnel public hostname";
         }
       };
       tunnelProc.stdout.on("data", onData);
@@ -179,6 +232,115 @@ function probe(url, timeoutMs = 4000) {
   });
 }
 
+
+function runtimeSecretsPath() {
+  return path.join(app.getPath("userData"), "runtime-secrets.json");
+}
+
+function ownerConfigPath() {
+  return path.join(app.getPath("userData"), "fragforge-config.json");
+}
+
+function readJsonFile(file) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Creates laptop-local keys on first run with owner-only file permissions. */
+function loadRuntimeSecrets() {
+  const file = runtimeSecretsPath();
+  const existing = readJsonFile(file);
+  const generated = { ...existing };
+  let changed = false;
+  for (const key of ["SHOP_SESSION_SECRET", "SHOP_DATA_ENCRYPTION_KEY", "SHOP_TRUSTED_PROXY_TOKEN"]) {
+    if (typeof generated[key] !== "string" || generated[key].length < 32) {
+      generated[key] = crypto.randomBytes(32).toString("hex");
+      changed = true;
+    }
+  }
+  if (changed || !fs.existsSync(file)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(file, JSON.stringify(generated, null, 2), { mode: 0o600 });
+    try { fs.chmodSync(file, 0o600); } catch {}
+  }
+  return generated;
+}
+
+function loadOwnerRuntimeConfig() {
+  const cfg = readJsonFile(ownerConfigPath());
+  // Accept both the documented {"env": {"NAME":"value"}} shape and plain
+  // top-level NAME/value entries for backward compatibility with handwritten files.
+  const source = cfg.env && typeof cfg.env === "object" && !Array.isArray(cfg.env) ? cfg.env : cfg;
+  const out = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (/^[A-Z][A-Z0-9_]*$/.test(key) && typeof value === "string") out[key] = value;
+  }
+  return out;
+}
+
+/**
+ * Small trusted local edge. The Next server is bound only to loopback while
+ * this proxy owns the LAN/tunnel port, strips spoofable forwarding/trust
+ * headers, and injects the server-only proof plus actual socket IP. This is
+ * the concrete edge identity required by the application's mutation guard.
+ */
+function startTrustedEdge(token, canonicalBaseUrl) {
+  if (edgeServer) return;
+  let canonical = null;
+  try {
+    canonical = canonicalBaseUrl ? new URL(canonicalBaseUrl) : null;
+  } catch {
+    canonical = null;
+  }
+  edgeServer = http.createServer((req, res) => {
+    const headers = { ...req.headers };
+    delete headers["x-ff-proxy-trust"];
+    for (const name of Object.keys(headers)) {
+      if (name.startsWith("x-forwarded-")) delete headers[name];
+    }
+    delete headers["x-real-ip"];
+    const remote = String(req.socket.remoteAddress || "127.0.0.1").replace(/^::ffff:/, "");
+    const host = String(req.headers.host || "").toLowerCase();
+    headers["x-ff-proxy-trust"] = token;
+    headers["x-forwarded-for"] = remote;
+    headers["x-real-ip"] = remote;
+    // The local upstream is plain HTTP, but a Cloudflare quick tunnel terminates
+    // public HTTPS before calling this edge. Infer only from the actual public
+    // tunnel hostname rather than trusting any client-supplied forwarding header.
+    headers["x-forwarded-proto"] =
+      canonical && host === canonical.host.toLowerCase()
+        ? canonical.protocol.replace(":", "")
+        : host.endsWith(".trycloudflare.com")
+          ? "https"
+          : "http";
+    const upstream = http.request(
+      {
+        hostname: "127.0.0.1",
+        port: INTERNAL_PORT,
+        path: req.url,
+        method: req.method,
+        headers,
+        timeout: 30000,
+      },
+      (upstreamRes) => {
+        res.writeHead(upstreamRes.statusCode || 502, upstreamRes.headers);
+        upstreamRes.pipe(res);
+      },
+    );
+    upstream.on("timeout", () => upstream.destroy(new Error("upstream timeout")));
+    upstream.on("error", () => {
+      if (!res.headersSent) res.writeHead(502, { "content-type": "text/plain" });
+      res.end("FragForge local server is unavailable");
+    });
+    req.pipe(upstream);
+  });
+  edgeServer.listen(PORT, BIND);
+}
+
 function seedDataDir(appDir, userDataDir) {
   const bundled = path.join(appDir, "data");
   const target = path.join(userDataDir, "data");
@@ -196,24 +358,27 @@ async function startLocalServer() {
   if (!fs.existsSync(serverJs)) return; // dev mode: connect to an externally started server
   const dataRoot = seedDataDir(appDir, app.getPath("userData"));
 
+  const runtimeSecrets = loadRuntimeSecrets();
+  const packagedConfig = readJsonFile(path.join(process.resourcesPath, "config.json"));
+  const ownerConfig = loadOwnerRuntimeConfig();
   const env = {
     ...process.env,
+    ...packagedConfig,
+    ...runtimeSecrets,
+    ...ownerConfig,
     ELECTRON_RUN_AS_NODE: "1",
     NODE_ENV: "production",
-    PORT: String(PORT),
-    HOSTNAME: BIND,
+    // The customer-facing trusted edge owns PORT; Next itself is loopback-only.
+    PORT: String(INTERNAL_PORT),
+    HOSTNAME: "127.0.0.1",
     FRAGFORGE_DATA_DIR: dataRoot,
     FRAGFORGE_DB_PATH: path.join(dataRoot, "data", "fragforge.db"),
+    SHOP_TRUSTED_PROXY_TOKEN: runtimeSecrets.SHOP_TRUSTED_PROXY_TOKEN,
   };
-
-  const cfgPath = path.join(process.resourcesPath, "config.json");
-  if (fs.existsSync(cfgPath)) {
-    try {
-      Object.assign(env, JSON.parse(fs.readFileSync(cfgPath, "utf8")));
-    } catch {}
-  }
+  if (!env.APP_BASE_URL) env.APP_BASE_URL = LOCAL;
 
   serverProc = spawn(process.execPath, [serverJs], { cwd: appDir, env });
+  startTrustedEdge(runtimeSecrets.SHOP_TRUSTED_PROXY_TOKEN, env.APP_BASE_URL);
   serverProc.on("error", () => {});
   serverProc.on("exit", () => {
     serverProc = null;
@@ -343,10 +508,12 @@ app.whenReady().then(async () => {
 app.on("window-all-closed", () => {
   if (serverProc) serverProc.kill();
   if (tunnelProc) tunnelProc.kill();
+  if (edgeServer) edgeServer.close();
   app.quit();
 });
 
 app.on("quit", () => {
   if (serverProc) serverProc.kill();
   if (tunnelProc) tunnelProc.kill();
+  if (edgeServer) edgeServer.close();
 });

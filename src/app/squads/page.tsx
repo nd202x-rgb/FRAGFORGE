@@ -29,6 +29,20 @@ export default async function SquadsPage() {
 
       <FindPlayers signedIn={!!user} />
 
+      <Reveal delay={0.04}>
+        <div className="panel mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-extrabold text-white">Collector community is now part of FragForge</h2>
+            <p className="mt-1 text-sm text-mist">
+              Discuss collectibles, encyclopedia guides and public comparisons without changing these squad rooms.
+            </p>
+          </div>
+          <Link href="/community" className="shrink-0 rounded-lg border border-edge-bright px-4 py-2 text-sm font-bold text-white transition hover:bg-white/5">
+            Open collector community →
+          </Link>
+        </div>
+      </Reveal>
+
       {/* Global lounge — open to every member */}
       <Reveal delay={0.05}>
         <Link

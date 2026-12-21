@@ -1,13 +1,13 @@
-import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { privateJson } from "@/lib/private-api";
 
 // GET /api/dm — conversation list: every user I've exchanged messages with,
 // latest message first. Free users see conversations started by PRO members.
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    return privateJson({ error: "Sign in required" }, { status: 401 });
   }
   const rows = getDb()
     .prepare(
@@ -40,5 +40,5 @@ export async function GET() {
     last_at: string;
     unread: number;
   }[];
-  return NextResponse.json({ conversations: rows });
+  return privateJson({ conversations: rows });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { readBoundedJson } from "@/lib/http-body";
 
 const MAX_NAME = 40;
 
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   }
-  const json = (await req.json().catch(() => null)) as {
+  const json = (await readBoundedJson(req).catch(() => null)) as {
     name?: string;
     members?: string[];
   } | null;

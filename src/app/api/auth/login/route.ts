@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { createSession, isSecureRequest, setSessionCookie, verifyPassword } from "@/lib/auth";
+import { readBoundedJson } from "@/lib/http-body";
 
 const schema = z.object({
   email: z.string().email().max(200),
@@ -9,7 +10,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
+  const body = await readBoundedJson(req).catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 400 });

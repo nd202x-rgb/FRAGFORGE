@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { readBoundedJson } from "@/lib/http-body";
 
 const PLATFORMS = ["discord", "steam", "riot", "epic", "battlenet", "ea", "xbox", "psn"] as const;
 
@@ -13,7 +14,7 @@ const linkSchema = z.object({
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const body = await req.json().catch(() => null);
+  const body = await readBoundedJson(req).catch(() => null);
   const parsed = linkSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid platform or tag" }, { status: 400 });

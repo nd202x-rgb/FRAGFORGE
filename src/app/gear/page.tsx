@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { GEAR } from "@/content/gear";
 import { Reveal } from "@/components/Reveal";
 
@@ -25,6 +26,11 @@ export default function GearPage() {
         <p className="mt-3 max-w-2xl text-mist">
           What ranked grinders and pros actually buy — real products at real
           street prices. Links open Amazon and AliExpress searches for each item.
+        </p>
+        <p className="mt-4 max-w-2xl text-sm text-mist">
+          Looking for verified collectibles instead? Visit the{" "}
+          <Link href="/shop" className="font-bold text-neon hover:underline">FragForge Collectibles storefront</Link>{" "}
+          for customer-priced catalogue items managed through the new commerce workflow.
         </p>
       </Reveal>
 
