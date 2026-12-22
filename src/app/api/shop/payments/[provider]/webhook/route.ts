@@ -68,6 +68,16 @@ export async function POST(request: Request, ctx: RouteContext<"/api/shop/paymen
       if (["paid", "succeeded", "captured", "completed"].includes(failedPayment.status)) {
         throw new Error("Server-to-server reconciliation contradicts the claimed payment failure");
       }
+      // Webhook ordering is not guaranteed. If server-to-server state says this
+      // payment has already been retried into processing, the delayed decline is
+      // stale evidence and must not clear the processing marker that protects stock.
+      if (failedPayment.status === "processing") {
+        const processing = recordVerifiedPaymentProcessingEvent({
+          orderId: order.id,
+          event: { ...event, providerCheckoutId: failedPayment.providerCheckoutId },
+        });
+        return Response.json({ received: true, processed: true, replay: processing.replay, paymentState: "processing" });
+      }
       // A card decline inside hosted checkout is not terminal when the provider
       // keeps the same checkout open for retry. Closing the local attempt here
       // would let a replacement session coexist with the still-payable original.

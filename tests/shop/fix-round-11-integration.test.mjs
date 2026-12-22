@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const { getDb } = require(path.join(compiledDir, "lib/db.js"));
 const { grantGoProFromVerifiedSession } = require(path.join(compiledDir, "lib/gopro.js"));
 const { terminalFailureStatusForRetrievedCheckout } = require(path.join(compiledDir, "lib/shop/payments/index.js"));
-const { recordVerifiedCheckoutTerminalEvent, recordVerifiedRetryablePaymentFailureEvent } = require(path.join(compiledDir, "lib/shop/payments/reconcile.js"));
+const { recordVerifiedCheckoutTerminalEvent, recordVerifiedPaymentProcessingEvent, recordVerifiedRetryablePaymentFailureEvent } = require(path.join(compiledDir, "lib/shop/payments/reconcile.js"));
 
 test("round-11 retryable card failure and historical GO PRO checkout safety", async () => {
   assert.equal(terminalFailureStatusForRetrievedCheckout({ status: "open", paymentStatus: "unpaid" }), null);
@@ -65,6 +65,42 @@ test("round-11 retryable card failure and historical GO PRO checkout safety", as
   });
   assert.equal(db.prepare("SELECT status FROM shop_payments WHERE provider_checkout_id = 'cs_round11_retry'").get().status, "expired");
   assert.equal(db.prepare("SELECT payment_status FROM shop_orders WHERE id = ?").get(retryOrderId).payment_status, "expired");
+
+  // A delayed decline whose provider payment is already processing again is
+  // stale evidence. Recording the authoritative processing state must keep the
+  // processing marker, so checkout expiry still cannot release reserved stock.
+  const staleOrderNumber = "FF-20990211-STALER11";
+  db.prepare(
+    `INSERT INTO shop_orders (order_number, user_id, customer_email, customer_name, status, payment_status, currency, subtotal_minor, shipping_minor, tax_minor, total_minor, country_code, idempotency_key)
+     VALUES (?, ?, ?, 'Round Eleven Buyer', 'awaiting_payment', 'pending', 'USD', 1400, 0, 0, 1400, 'US', ?)`,
+  ).run(staleOrderNumber, userId, "stale11@example.com", `${staleOrderNumber}-idem`);
+  const staleOrderId = Number(db.prepare("SELECT id FROM shop_orders WHERE order_number = ?").get(staleOrderNumber).id);
+  db.prepare(
+    `INSERT INTO shop_payments (order_id, provider, status, amount_minor, currency, provider_checkout_id, provider_payment_id, idempotency_key, live_mode)
+     VALUES (?, 'stripe', 'created', 1400, 'USD', 'cs_round11_stale', 'pi_round11_stale', 'round11-stale', 1)`,
+  ).run(staleOrderId);
+  const staleEvent = {
+    ...retryEvent,
+    providerEventId: "evt_round11_stale_decline",
+    providerCheckoutId: "cs_round11_stale",
+    providerPaymentId: "pi_round11_stale",
+    orderNumber: staleOrderNumber,
+    amountMinor: 1400,
+  };
+  recordVerifiedPaymentProcessingEvent({ orderId: staleOrderId, event: staleEvent, db });
+  assert.equal(
+    db.prepare("SELECT reconciliation_state FROM shop_payments WHERE provider_checkout_id = 'cs_round11_stale'").get().reconciliation_state,
+    "provider_processing",
+  );
+  assert.throws(
+    () => recordVerifiedCheckoutTerminalEvent({
+      orderId: staleOrderId,
+      event: { ...staleEvent, providerEventId: "evt_round11_stale_expired", type: "checkout.session.expired" },
+      terminalStatus: "expired",
+      db,
+    }),
+    /still processing/,
+  );
 
   db.prepare(
     `UPDATE users SET pro = 0, pro_revoked_at = datetime('now'),
