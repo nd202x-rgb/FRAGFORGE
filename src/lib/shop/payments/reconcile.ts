@@ -96,6 +96,82 @@ function insertManualPaymentReview(
 }
 
 /**
+ * Records a failed payment attempt inside a hosted checkout that the provider
+ * keeps open for retry. It clears only the in-flight processing marker; the
+ * checkout attempt remains created/payable and stock remains reserved.
+ */
+export function recordVerifiedRetryablePaymentFailureEvent(options: {
+  orderId: number;
+  event: VerifiedPaymentEvent;
+  db?: DatabaseSync;
+}): { replay: boolean } {
+  const db = options.db ?? getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const existingEvent = db
+      .prepare("SELECT id FROM shop_payment_events WHERE provider = ? AND provider_event_id = ?")
+      .get(options.event.provider, options.event.providerEventId) as { id: number } | undefined;
+    if (existingEvent) {
+      db.exec("COMMIT");
+      return { replay: true };
+    }
+    const order = db
+      .prepare("SELECT id, order_number, total_minor, currency, status, payment_status FROM shop_orders WHERE id = ?")
+      .get(options.orderId) as
+      | { id: number; order_number: string; total_minor: number; currency: string; status: string; payment_status: string }
+      | undefined;
+    if (!order) throw new Error("Order not found for retryable payment failure");
+    if (!["pending", "awaiting_payment"].includes(order.status) || !["unpaid", "pending", "failed", "expired"].includes(order.payment_status)) {
+      throw new Error("Retryable payment failure does not belong to a payable order state");
+    }
+    if (order.total_minor !== options.event.amountMinor || order.currency !== options.event.currency) {
+      throw new Error("Retryable payment failure amount or currency does not match the order");
+    }
+    const payment = paymentForVerifiedEvent(db, options.orderId, options.event);
+    if (!payment) throw new Error("Payment attempt matching the retryable provider payment failure was not found");
+    if (payment.provider !== options.event.provider) throw new Error("Payment provider mismatch");
+    if (payment.amount_minor !== options.event.amountMinor || payment.currency !== options.event.currency) {
+      throw new Error("Retryable payment failure attempt amount or currency mismatch");
+    }
+    if (["paid", "partially_refunded", "refunded"].includes(payment.status)) {
+      throw new Error("A captured payment cannot regress to a retryable failure");
+    }
+    assertPaymentOrderBinding(order, payment, options.event);
+    assertLiveModeMatches(payment, options.event);
+
+    db.prepare(
+      `INSERT INTO shop_payment_events (
+        payment_id, order_id, provider, provider_event_id, event_type, signature_valid,
+        processed, raw_payload_json
+      ) VALUES (?, ?, ?, ?, ?, 1, 1, ?)`,
+    ).run(
+      payment.id,
+      options.orderId,
+      options.event.provider,
+      options.event.providerEventId,
+      options.event.type,
+      options.event.rawPayloadJson,
+    );
+    // The failed PaymentIntent is terminal, but the hosted checkout itself is
+    // still retryable. Do not overwrite provider_payment_id: a later successful
+    // provider payment must remain bindable instead of being pinned to failure.
+    db.prepare(
+      `UPDATE shop_payments SET reconciliation_state = NULL, updated_at = datetime('now')
+       WHERE id = ?`,
+    ).run(payment.id);
+    db.prepare(
+      `INSERT INTO shop_order_status_events (order_id, status, note, actor_type, actor_user_id)
+       VALUES (?, 'awaiting_payment', 'A payment attempt failed, but the hosted checkout remains open for customer retry', 'payment_provider', NULL)`,
+    ).run(options.orderId);
+    db.exec("COMMIT");
+    return { replay: false };
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+/**
  * Records provider evidence that money movement is still processing. This is
  * deliberately not a paid state: finite stock remains locked until Stripe
  * reports a terminal outcome, and no replacement hosted checkout may be made.

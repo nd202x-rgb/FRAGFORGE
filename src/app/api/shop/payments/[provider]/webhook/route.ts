@@ -1,5 +1,5 @@
 import { getPaymentProvider, terminalFailureStatusForRetrievedCheckout } from "@/lib/shop/payments";
-import { recordVerifiedCheckoutTerminalEvent, recordVerifiedPaidEvent, recordVerifiedPaymentProcessingEvent, recordVerifiedRefundEvent } from "@/lib/shop/payments/reconcile";
+import { recordVerifiedCheckoutTerminalEvent, recordVerifiedPaidEvent, recordVerifiedPaymentProcessingEvent, recordVerifiedRefundEvent, recordVerifiedRetryablePaymentFailureEvent } from "@/lib/shop/payments/reconcile";
 import { getDb } from "@/lib/db";
 import { sendDueEmails } from "@/lib/shop/email";
 import { boundedBodyErrorResponse, readBoundedRequestText } from "@/lib/http-body";
@@ -78,9 +78,14 @@ export async function POST(request: Request, ctx: RouteContext<"/api/shop/paymen
       assertSameLiveMode(checkoutState.liveMode, event.liveMode, "payment-failure checkout reconciliation");
       const failureTerminalStatus = terminalFailureStatusForRetrievedCheckout(checkoutState);
       if (!failureTerminalStatus) {
+        const retryable = recordVerifiedRetryablePaymentFailureEvent({
+          orderId: order.id,
+          event: { ...event, providerCheckoutId: failedPayment.providerCheckoutId },
+        });
         return Response.json({
           received: true,
-          processed: false,
+          processed: true,
+          replay: retryable.replay,
           reason: "Hosted checkout remains open for customer retry",
           checkoutState: checkoutState.status,
         });

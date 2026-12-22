@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const { getDb } = require(path.join(compiledDir, "lib/db.js"));
 const { grantGoProFromVerifiedSession } = require(path.join(compiledDir, "lib/gopro.js"));
 const { terminalFailureStatusForRetrievedCheckout } = require(path.join(compiledDir, "lib/shop/payments/index.js"));
+const { recordVerifiedCheckoutTerminalEvent, recordVerifiedRetryablePaymentFailureEvent } = require(path.join(compiledDir, "lib/shop/payments/reconcile.js"));
 
 test("round-11 retryable card failure and historical GO PRO checkout safety", async () => {
   assert.equal(terminalFailureStatusForRetrievedCheckout({ status: "open", paymentStatus: "unpaid" }), null);
@@ -24,6 +25,47 @@ test("round-11 retryable card failure and historical GO PRO checkout safety", as
     "test-only",
   );
   const userId = Number(db.prepare("SELECT id FROM users WHERE email = ?").get("round11@example.com").id);
+
+  // Regression: a payment can fail after entering processing while the hosted
+  // checkout remains retryable. The failure clears only the processing marker;
+  // the later checkout expiry can then close the attempt and release stock.
+  const retryOrderNumber = "FF-20990211-RETRYR11";
+  db.prepare(
+    `INSERT INTO shop_orders (order_number, user_id, customer_email, customer_name, status, payment_status, currency, subtotal_minor, shipping_minor, tax_minor, total_minor, country_code, idempotency_key)
+     VALUES (?, ?, ?, 'Round Eleven Buyer', 'awaiting_payment', 'pending', 'USD', 1300, 0, 0, 1300, 'US', ?)`,
+  ).run(retryOrderNumber, userId, "retry11@example.com", `${retryOrderNumber}-idem`);
+  const retryOrderId = Number(db.prepare("SELECT id FROM shop_orders WHERE order_number = ?").get(retryOrderNumber).id);
+  db.prepare(
+    `INSERT INTO shop_payments (order_id, provider, status, amount_minor, currency, provider_checkout_id, provider_payment_id, idempotency_key, live_mode, reconciliation_state)
+     VALUES (?, 'stripe', 'created', 1300, 'USD', 'cs_round11_retry', 'pi_round11_retry', 'round11-retry', 1, 'provider_processing')`,
+  ).run(retryOrderId);
+  const retryEvent = {
+    provider: "stripe",
+    providerEventId: "evt_round11_retryable_failure",
+    type: "payment_intent.payment_failed",
+    providerCheckoutId: "cs_round11_retry",
+    providerPaymentId: "pi_round11_retry",
+    orderNumber: retryOrderNumber,
+    amountMinor: 1300,
+    currency: "USD",
+    liveMode: true,
+    rawPayloadJson: "{}",
+  };
+  const retryable = recordVerifiedRetryablePaymentFailureEvent({ orderId: retryOrderId, event: retryEvent, db });
+  assert.equal(retryable.replay, false);
+  assert.equal(
+    db.prepare("SELECT reconciliation_state FROM shop_payments WHERE provider_checkout_id = 'cs_round11_retry'").get().reconciliation_state,
+    null,
+  );
+  recordVerifiedCheckoutTerminalEvent({
+    orderId: retryOrderId,
+    event: { ...retryEvent, providerEventId: "evt_round11_checkout_expired", type: "checkout.session.expired" },
+    terminalStatus: "expired",
+    db,
+  });
+  assert.equal(db.prepare("SELECT status FROM shop_payments WHERE provider_checkout_id = 'cs_round11_retry'").get().status, "expired");
+  assert.equal(db.prepare("SELECT payment_status FROM shop_orders WHERE id = ?").get(retryOrderId).payment_status, "expired");
+
   db.prepare(
     `UPDATE users SET pro = 0, pro_revoked_at = datetime('now'),
      pro_stripe_customer_id = 'cus_round11', pro_stripe_subscription_id = 'sub_round11',
