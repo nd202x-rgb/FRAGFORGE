@@ -1,4 +1,4 @@
-import { getPaymentProvider } from "@/lib/shop/payments";
+import { getPaymentProvider, terminalFailureStatusForRetrievedCheckout } from "@/lib/shop/payments";
 import { recordVerifiedCheckoutTerminalEvent, recordVerifiedPaidEvent, recordVerifiedPaymentProcessingEvent, recordVerifiedRefundEvent } from "@/lib/shop/payments/reconcile";
 import { getDb } from "@/lib/db";
 import { sendDueEmails } from "@/lib/shop/email";
@@ -68,12 +68,29 @@ export async function POST(request: Request, ctx: RouteContext<"/api/shop/paymen
       if (["paid", "succeeded", "captured", "completed"].includes(failedPayment.status)) {
         throw new Error("Server-to-server reconciliation contradicts the claimed payment failure");
       }
+      // A card decline inside hosted checkout is not terminal when the provider
+      // keeps the same checkout open for retry. Closing the local attempt here
+      // would let a replacement session coexist with the still-payable original.
+      const checkoutState = await provider.retrieveCheckout(failedPayment.providerCheckoutId);
+      if (checkoutState.orderNumber !== event.orderNumber) {
+        throw new Error("Provider payment-failure checkout metadata does not match the webhook order reference");
+      }
+      assertSameLiveMode(checkoutState.liveMode, event.liveMode, "payment-failure checkout reconciliation");
+      const failureTerminalStatus = terminalFailureStatusForRetrievedCheckout(checkoutState);
+      if (!failureTerminalStatus) {
+        return Response.json({
+          received: true,
+          processed: false,
+          reason: "Hosted checkout remains open for customer retry",
+          checkoutState: checkoutState.status,
+        });
+      }
       const result = recordVerifiedCheckoutTerminalEvent({
         orderId: order.id,
         event: { ...event, providerCheckoutId: failedPayment.providerCheckoutId },
-        terminalStatus: "failed",
+        terminalStatus: failureTerminalStatus,
       });
-      return Response.json({ received: true, processed: true, replay: result.replay, checkoutState: "failed" });
+      return Response.json({ received: true, processed: true, replay: result.replay, checkoutState: failureTerminalStatus });
     }
 
     // Hosted checkout expiry/cancellation is a first-class recovery event, not

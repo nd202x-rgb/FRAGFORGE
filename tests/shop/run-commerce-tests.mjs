@@ -236,3 +236,15 @@ run(
     SHOP_DATA_ENCRYPTION_KEY: "00".repeat(32),
   },
 );
+
+const round11DbDirectory = mkdtempSync(path.join(tmpdir(), "fragforge-round11-db-"));
+run(
+  node,
+  ["--conditions=react-server", "--test", "tests/shop/fix-round-11-integration.test.mjs"],
+  {
+    SHOP_COMPILED_DIR: compileDir,
+    FRAGFORGE_DB_PATH: path.join(round11DbDirectory, "round11-test.db"),
+    ADMIN_ORDER_EMAIL: "orders@example.com",
+    SHOP_DATA_ENCRYPTION_KEY: "00".repeat(32),
+  },
+);

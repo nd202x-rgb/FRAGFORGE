@@ -2,7 +2,7 @@ import "server-only";
 
 import { DisabledPaymentProvider } from "./disabled";
 import { StripeShopPaymentProvider } from "./stripe";
-import type { ShopPaymentProvider } from "./types";
+import type { RetrievedProviderCheckout, ShopPaymentProvider } from "./types";
 
 /**
  * No real provider is activated here. Even if SHOP_PAYMENT_PROVIDER is set,
@@ -33,6 +33,21 @@ export function canonicalPaymentBaseUrl(): string | null {
   } catch {
     return null;
   }
+}
+
+/** A payment failure is terminal only when its hosted checkout can no longer be retried. */
+export function terminalFailureStatusForRetrievedCheckout(
+  checkout: Pick<RetrievedProviderCheckout, "status" | "paymentStatus">,
+): "failed" | "expired" | "cancelled" | null {
+  const status = checkout.status.toLowerCase();
+  const paymentStatus = checkout.paymentStatus?.toLowerCase() ?? null;
+  if (status === "expired") return "expired";
+  if (["cancelled", "canceled"].includes(status)) return "cancelled";
+  if (status === "failed") return "failed";
+  // Stripe checkout.session.async_payment_failed is terminal when the hosted
+  // session completed without payment. An open session remains customer-retryable.
+  if (status === "complete" && paymentStatus === "unpaid") return "failed";
+  return null;
 }
 
 export function checkoutPubliclyEnabled(): boolean {
