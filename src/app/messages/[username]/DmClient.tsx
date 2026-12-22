@@ -55,6 +55,9 @@ export function DmClient({ peer, me }: { peer: Peer; me: string }) {
       if (json.messages.length) {
         lastId.current = json.messages[json.messages.length - 1].id;
         setMessages((m) => [...m, ...json.messages].slice(-200));
+        // Read-state is a server-side mutation and therefore uses the
+        // CSRF-protected PUT endpoint rather than the safe GET poll.
+        void fetch(`/api/dm/${encodeURIComponent(peerName)}`, { method: "PUT" }).catch(() => undefined);
       }
     } catch {
       /* next poll retries */

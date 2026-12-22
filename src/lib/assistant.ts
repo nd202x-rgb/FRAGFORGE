@@ -157,11 +157,11 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
   if (/^(hi|hey|hello|yo|sup|hola|wassup|help)[\s!.]*$/i.test(q)) {
     return {
       reply:
-        "Hey! I'm FORGE AI — your coach for all 23 games on FragForge. Ask me things like:\n\n• “How do I counter-strafe in Valorant?”\n• “Best budget gaming mouse?”\n• “Can my PC run Elden Ring?”\n• “Tekken punishment drills”\n• “Find me teammates for Apex”",
+        "Hey! I'm FORGE AI — your guide to FragForge's game academy, collectibles shop, encyclopedia and communities. Ask me things like:\n\n• “How do I counter-strafe in Valorant?”\n• “Where are diecast collectibles?”\n• “How do I compare products?”\n• “Tekken punishment drills”\n• “Find me teammates for Apex”",
       links: [
+        { label: "Shop collectibles", href: "/shop" },
         { label: "All games", href: "/games" },
-        { label: "Gear picks", href: "/gear" },
-        { label: "Squad rooms", href: "/squads" },
+        { label: "Encyclopedia", href: "/encyclopedia" },
       ],
     };
   }
@@ -188,6 +188,62 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
     return {
       reply: `We cover ${GAMES.length} games:\n\n${names}\n\nEvery guide has pro techniques, PvP advice, drills, real pro settings and PC requirements.`,
       links: [{ label: "Browse all games", href: "/games" }],
+    };
+  }
+
+  // ---- collectibles storefront / orders ----
+  if (hasAny("wishlist")) {
+    return {
+      reply: "Your **Wishlist** stores collectibles you save while browsing the shop. Open the storefront first, then use the wishlist control on a product card or detail page.",
+      links: [{ label: "Wishlist", href: "/wishlist" }, { label: "Shop collectibles", href: "/shop" }],
+    };
+  }
+  if (hasAny("compare", "comparison", "versus") && hasAny("product", "products", "collectible", "collectibles", "figure", "figures", "diecast", "car", "cars")) {
+    return {
+      reply: "Use **Compare** to review selected collectibles side by side, including public specifications and variant details. It never exposes supplier buying costs or profit data.",
+      links: [{ label: "Compare products", href: "/compare" }, { label: "Shop collectibles", href: "/shop" }],
+    };
+  }
+  if (hasAny("cart", "checkout")) {
+    return {
+      reply: "Your **Cart** is where verified published collectibles are collected before checkout review. Real card capture is intentionally still disabled until the owner completes payment-provider approval, credentials, webhook testing and launch checks; the checkout page states its current status honestly.",
+      links: [{ label: "Cart", href: "/cart" }, { label: "Checkout", href: "/checkout" }],
+    };
+  }
+  if (hasAny("order", "orders", "tracking", "track", "delivery", "shipment", "shipped")) {
+    return {
+      reply: "Signed-in customers can open **Orders** for order history, then an individual order for status events and tracking when the administrator has published it. Delivery estimates are shown only when destination facts have been verified; unsupported destinations fail closed.",
+      links: [{ label: "My orders", href: "/orders" }],
+    };
+  }
+  if (
+    (hasAny("shop", "store", "collectible", "collectibles", "diecast", "hotwheels", "miniature", "figure", "figures", "anime", "movie", "fictional", "accessory", "accessories")
+    || phrase("hot wheels")
+    || phrase("model car")
+    || phrase("buy collectibles"))
+    && !hasAny("encyclopedia", "article", "articles", "community")
+  ) {
+    return {
+      reply: "The **Shop** is FragForge's premium collectibles catalogue for verified published products. You can search, filter, sort, open product detail galleries, choose variants, save a wishlist, compare products and add items to cart. Empty categories mean no verified inventory has been imported yet — the site does not invent products, stock or delivery claims.",
+      links: [
+        { label: "Shop collectibles", href: "/shop" },
+        { label: "Cart", href: "/cart" },
+        { label: "Compare", href: "/compare" },
+      ],
+    };
+  }
+
+  // ---- encyclopedia / collector community ----
+  if (hasAny("encyclopedia", "article", "articles", "knowledge", "guidebook") || phrase("learn about diecast") || phrase("anime encyclopedia")) {
+    return {
+      reply: "The **Encyclopedia** contains FragForge's automotive, anime and fictional-universe reference articles. Use it for collector terminology, scale guidance, figure types and franchise context before researching products.",
+      links: [{ label: "Open encyclopedia", href: "/encyclopedia" }],
+    };
+  }
+  if (hasAny("collector", "collectors", "community", "post", "posts") && !hasAny("discord")) {
+    return {
+      reply: "The **Collector Community** is where registered members discuss collections, post collector topics, comment and report problem content. It is separate from the game squad rooms and private direct messages.",
+      links: [{ label: "Collector community", href: "/community" }, { label: "Squad rooms", href: "/squads" }],
     };
   }
 
@@ -311,7 +367,7 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
   ) {
     return {
       reply:
-        "**GO PRO** is $9/month and unlocks per-game video courses built on real coaches and pros (Woohoojin for Valorant, Coach Curtis for LoL, Wayton Pilkin for Rocket League…) plus 1:1 coaching offers. You subscribe through Stripe and your account shows a gold PRO badge.",
+        "**GO PRO** is the $9/month gaming-coaching tier with per-game video courses built on real coaches and pros (Woohoojin for Valorant, Coach Curtis for LoL, Wayton Pilkin for Rocket League…) plus 1:1 coaching offers. Payment activation is separate and remains unavailable until the owner completes provider approval, credentials, webhook testing and launch checks; the GO PRO page shows the current state honestly.",
       links: [{ label: "GO PRO", href: "/gopro" }],
     };
   }
@@ -332,7 +388,7 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
   if (hasAny("dm", "dms", "private", "message", "messages", "pm", "whisper")) {
     return {
       reply:
-        "Go to **Messages** for private 1:1 chats — search any username to start one, or click a player's name in any squad room. Unread counts show in your inbox.",
+        "Go to **Messages** for private 1:1 chats — they are free for all registered users, not a GO PRO-only feature. Search any username to start one, or click a player's name in any squad room. Unread counts show in your inbox.",
       links: [{ label: "Open messages", href: "/messages" }],
     };
   }
@@ -455,11 +511,12 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
   // ---- fallback ----
   return {
     reply:
-      "I'm strongest at game-specific questions. Try:\n\n• “How do I jiggle peek in CS2?”\n• “Rocket League training drills”\n• “Elden Ring PC requirements”\n• “Best budget keyboard”\n• “Find teammates for Warzone”\n• “What does GO PRO include?”",
+      "I can guide you across the game academy and collectibles product. Try:\n\n• “How do I jiggle peek in CS2?”\n• “Where is the diecast shop?”\n• “How do I compare collectibles?”\n• “Open the anime encyclopedia”\n• “Find teammates for Warzone”\n• “Are direct messages free?”",
     links: [
+      { label: "Shop", href: "/shop" },
+      { label: "Encyclopedia", href: "/encyclopedia" },
+      { label: "Collector community", href: "/community" },
       { label: "All games", href: "/games" },
-      { label: "Gear", href: "/gear" },
-      { label: "Squads", href: "/squads" },
     ],
   };
 }

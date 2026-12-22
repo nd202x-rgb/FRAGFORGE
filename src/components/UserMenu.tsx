@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RoleBadge } from "./RoleBadge";
 
-export function UserMenu({ username, avatar, role, pro }: { username: string; avatar: string | null; role?: string; pro?: number }) {
+export function UserMenu({ username, avatar, role, pro, admin }: { username: string; avatar: string | null; role?: string; pro?: number; admin?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -51,6 +51,27 @@ export function UserMenu({ username, avatar, role, pro }: { username: string; av
             My profile
           </Link>
           <Link
+            href="/orders"
+            onClick={() => setOpen(false)}
+            className="block px-4 py-2.5 text-sm text-mist hover:bg-white/5 hover:text-white"
+          >
+            My orders
+          </Link>
+          <Link
+            href="/wishlist"
+            onClick={() => setOpen(false)}
+            className="block px-4 py-2.5 text-sm text-mist hover:bg-white/5 hover:text-white"
+          >
+            Wishlist
+          </Link>
+          <Link
+            href="/community"
+            onClick={() => setOpen(false)}
+            className="block px-4 py-2.5 text-sm text-mist hover:bg-white/5 hover:text-white"
+          >
+            Collector community
+          </Link>
+          <Link
             href="/messages"
             onClick={() => setOpen(false)}
             className="block px-4 py-2.5 text-sm text-mist hover:bg-white/5 hover:text-white"
@@ -64,6 +85,15 @@ export function UserMenu({ username, avatar, role, pro }: { username: string; av
           >
             Linked accounts
           </Link>
+          {admin && (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="block border-t border-edge px-4 py-2.5 text-sm font-bold text-gold hover:bg-white/5"
+            >
+              Commerce admin
+            </Link>
+          )}
           <button
             onClick={logout}
             className="block w-full px-4 py-2.5 text-left text-sm text-mag hover:bg-white/5"

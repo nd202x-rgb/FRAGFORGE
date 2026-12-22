@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { readBoundedJson } from "@/lib/http-body";
 
 // POST /api/groups/<id>/members { username } — add a member (must already be in the group).
 export async function POST(
@@ -21,7 +22,7 @@ export async function POST(
   ) {
     return NextResponse.json({ error: "Not a member of this group" }, { status: 403 });
   }
-  const json = (await req.json().catch(() => null)) as { username?: string } | null;
+  const json = (await readBoundedJson(req).catch(() => null)) as { username?: string } | null;
   const username = (json?.username ?? "").trim();
   const target = db
     .prepare("SELECT id, username, avatar, pro, role FROM users WHERE username = ? COLLATE NOCASE")

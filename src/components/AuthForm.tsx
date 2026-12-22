@@ -35,7 +35,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       return;
     }
     const next = searchParams.get("next") ?? "/games";
-    router.push(next.startsWith("/") ? next : "/games");
+    // Only same-origin absolute paths are valid. In particular '//host' is a
+    // protocol-relative external URL, and backslashes can be normalized into
+    // host separators by browser URL parsing.
+    const isInternalPath = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") && !/[\u0000-\u001F\u007F]/.test(next);
+    router.push(isInternalPath ? next : "/games");
     router.refresh();
   }
 

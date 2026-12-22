@@ -135,6 +135,62 @@ export default function Home() {
         </Stagger>
       </section>
 
+      {/* Collectibles ecosystem */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <Reveal>
+          <div className="panel relative overflow-hidden p-6 sm:p-8">
+            <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-white/8 blur-[80px]" />
+            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <span className="chip border-white/15 bg-white/5 text-white">New · collector ecosystem</span>
+                <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  FragForge Collectibles
+                </h2>
+                <p className="mt-2 max-w-2xl text-mist">
+                  A verified-inventory storefront, collector encyclopedias, moderated collector posts and public product comparison —
+                  integrated with the existing academy rather than replacing it.
+                </p>
+              </div>
+              <Link href="/shop" className="rounded-lg bg-white px-5 py-3 text-sm font-black text-void transition hover:bg-zinc-200">
+                Enter the storefront
+              </Link>
+            </div>
+            <Stagger className="relative mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  href: "/shop",
+                  title: "Verified catalogue",
+                  body: "Customer-only selling prices, honest empty states, destination verification and no exposed supplier economics.",
+                },
+                {
+                  href: "/encyclopedia",
+                  title: "Collector encyclopedias",
+                  body: "Original automotive, anime and fictional-universe guides for careful collecting.",
+                },
+                {
+                  href: "/community",
+                  title: "Collector community",
+                  body: "Posts, comments and reports alongside the preserved squad rooms, groups and messages.",
+                },
+                {
+                  href: "/compare",
+                  title: "Public comparison",
+                  body: "Compare scale, manufacturer, availability, delivery evidence and customer price — never private costs.",
+                },
+              ].map((item) => (
+                <StaggerItem key={item.href}>
+                  <Link href={item.href} className="block h-full rounded-xl border border-edge bg-white/[0.03] p-5 transition hover:border-edge-bright hover:bg-white/[0.055]">
+                    <h3 className="font-extrabold text-white">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-mist">{item.body}</p>
+                    <span className="mt-4 inline-block text-sm font-bold text-neon">Open →</span>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </Reveal>
+      </section>
+
       {/* Features */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <Reveal>

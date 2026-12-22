@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { GAME_BY_SLUG } from "@/lib/games";
+import { validateOwnedChatMediaReference } from "@/lib/chat-media";
+import { readBoundedJson } from "@/lib/http-body";
 
 const MAX_BODY = 500;
 const PAGE = 60;
@@ -36,17 +38,20 @@ export async function POST(req: Request) {
   }
   let json: { room?: string; body?: string; media_url?: string; media_type?: string };
   try {
-    json = await req.json();
+    json = (await readBoundedJson(req)) as { room?: string; body?: string; media_url?: string; media_type?: string };
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   const room = json.room;
   const body = (json.body ?? "").trim().slice(0, MAX_BODY);
-  const mediaUrl =
-    typeof json.media_url === "string" && json.media_url.startsWith("/uploads/chat/")
-      ? json.media_url.slice(0, 200)
-      : null;
-  const mediaType = mediaUrl ? (json.media_type ?? "").slice(0, 60) : null;
+  const media = json.media_url == null
+    ? null
+    : validateOwnedChatMediaReference({ userId: user.id, mediaUrl: json.media_url, mediaType: json.media_type });
+  if (json.media_url != null && !media) {
+    return NextResponse.json({ error: "You may only attach media uploaded by your own account with its validated type" }, { status: 403 });
+  }
+  const mediaUrl = media?.mediaUrl ?? null;
+  const mediaType = media?.mediaType ?? null;
   if (!validRoom(room)) {
     return NextResponse.json({ error: "Unknown room" }, { status: 400 });
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { persistentUploadsDirectory } from "@/lib/data-paths";
 
 const TYPE_BY_EXT: Record<string, string> = {
   png: "image/png",
@@ -20,7 +21,7 @@ export async function GET(
   if (!match) {
     return new NextResponse("Not found", { status: 404 });
   }
-  const file = path.join(process.env.FRAGFORGE_DATA_DIR ?? process.cwd(), "data", "uploads", "avatars", name);
+  const file = path.join(persistentUploadsDirectory("avatars"), name);
   try {
     const data = readFileSync(file);
     return new NextResponse(new Uint8Array(data), {

@@ -41,6 +41,10 @@ export function Footer() {
             More
           </h4>
           <ul className="mt-3 space-y-2 text-sm text-mist">
+            <li><Link href="/shop" className="hover:text-neon">Collectibles shop</Link></li>
+            <li><Link href="/encyclopedia" className="hover:text-neon">Collector encyclopedias</Link></li>
+            <li><Link href="/community" className="hover:text-neon">Collector community</Link></li>
+            <li><Link href="/compare" className="hover:text-neon">Compare collectibles</Link></li>
             <li><Link href="/gear" className="hover:text-neon">Gear picks</Link></li>
             <li><Link href="/emulators" className="hover:text-neon">Emulators</Link></li>
             <li><Link href="/connect" className="hover:text-neon">Connect accounts</Link></li>
@@ -49,8 +53,9 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-edge py-5 text-center text-xs text-faint">
-        FragForge is an unofficial demo guide hub. Not affiliated with any game
-        publisher. Gear links are outbound search links — verify prices before buying.
+        FragForge is an unofficial gaming-guide hub and independent collectibles storefront.
+        Not affiliated with game publishers, vehicle manufacturers, anime studios or rights holders.
+        Encyclopedia content is educational; verify licensing, authenticity, prices, destination support and import duties before buying.
       </div>
     </footer>
   );

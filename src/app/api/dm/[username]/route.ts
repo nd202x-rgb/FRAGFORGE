@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { privateJson } from "@/lib/private-api";
+import { validateOwnedChatMediaReference } from "@/lib/chat-media";
+import { readBoundedJson } from "@/lib/http-body";
 
 const MAX_BODY = 500;
 const PAGE = 60;
@@ -19,23 +21,30 @@ async function findPeer(username: string): Promise<PeerRow | undefined> {
     .get(decodeURIComponent(username)) as PeerRow | undefined;
 }
 
-// GET /api/dm/<username>?after=<id> — thread messages, marks the conversation read.
+async function authenticatePeer(params: Promise<{ username: string }>) {
+  const user = await getCurrentUser();
+  if (!user) return { error: privateJson({ error: "Sign in required" }, { status: 401 }) };
+  const { username } = await params;
+  const peer = await findPeer(username);
+  if (!peer || peer.id === user.id) {
+    return { error: privateJson({ error: "Unknown user" }, { status: 404 }) };
+  }
+  return { user, peer };
+}
+
+// GET /api/dm/<username>?after=<id> — read-only thread retrieval. Read-state is
+// intentionally not mutated here because cross-site top-level GET navigation can
+// carry SameSite=Lax cookies; clients explicitly acknowledge visibility through
+// the CSRF-protected PUT handler below.
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ username: string }> },
 ) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  }
-  const { username } = await params;
-  const peer = await findPeer(username);
-  if (!peer || peer.id === user.id) {
-    return NextResponse.json({ error: "Unknown user" }, { status: 404 });
-  }
+  const auth = await authenticatePeer(params);
+  if ("error" in auth) return auth.error;
+  const { user, peer } = auth;
   const after = Number(new URL(req.url).searchParams.get("after") ?? "0") || 0;
-  const db = getDb();
-  const rows = db
+  const rows = getDb()
     .prepare(
       `SELECT id, sender_id, body, media_url, media_type, created_at FROM dm_messages
        WHERE ((sender_id = :me AND recipient_id = :peer) OR (sender_id = :peer AND recipient_id = :me))
@@ -58,17 +67,35 @@ export async function GET(
     media_type: m.media_type,
     created_at: m.created_at,
   }));
-  const lastId = rows.length ? rows[rows.length - 1].id : 0;
-  if (lastId > 0) {
-    db.prepare(
-      `INSERT INTO dm_reads (reader_id, peer_id, last_read_id) VALUES (?, ?, ?)
-       ON CONFLICT (reader_id, peer_id) DO UPDATE SET last_read_id = excluded.last_read_id`,
-    ).run(user.id, peer.id, lastId);
-  }
-  return NextResponse.json({
+  return privateJson({
     peer: { username: peer.username, avatar: peer.avatar, pro: peer.pro, role: peer.role },
     messages,
   });
+}
+
+// PUT /api/dm/<username> — explicit protected acknowledgement that messages in
+// this open conversation have been displayed. The mutation is not a safe GET.
+export async function PUT(
+  _req: Request,
+  { params }: { params: Promise<{ username: string }> },
+) {
+  const auth = await authenticatePeer(params);
+  if ("error" in auth) return auth.error;
+  const { user, peer } = auth;
+  const db = getDb();
+  const latest = db
+    .prepare(
+      `SELECT MAX(id) AS id FROM dm_messages
+       WHERE (sender_id = :me AND recipient_id = :peer) OR (sender_id = :peer AND recipient_id = :me)`,
+    )
+    .get({ me: user.id, peer: peer.id }) as { id: number | null };
+  if (latest.id) {
+    db.prepare(
+      `INSERT INTO dm_reads (reader_id, peer_id, last_read_id) VALUES (?, ?, ?)
+       ON CONFLICT (reader_id, peer_id) DO UPDATE SET last_read_id = MAX(last_read_id, excluded.last_read_id)`,
+    ).run(user.id, peer.id, latest.id);
+  }
+  return privateJson({ ok: true, lastReadId: latest.id ?? 0 });
 }
 
 // POST /api/dm/<username> { body } — send a private message.
@@ -76,31 +103,28 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ username: string }> },
 ) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  }
-  const { username } = await params;
-  const peer = await findPeer(username);
-  if (!peer || peer.id === user.id) {
-    return NextResponse.json({ error: "Unknown user" }, { status: 404 });
-  }
-  const json = (await req.json().catch(() => null)) as {
+  const auth = await authenticatePeer(params);
+  if ("error" in auth) return auth.error;
+  const { user, peer } = auth;
+  const json = (await readBoundedJson(req).catch(() => null)) as {
     body?: string;
     media_url?: string;
     media_type?: string;
   } | null;
   const body = (json?.body ?? "").trim().slice(0, MAX_BODY);
-  const mediaUrl =
-    typeof json?.media_url === "string" && json.media_url.startsWith("/uploads/chat/")
-      ? json.media_url.slice(0, 200)
-      : null;
-  const mediaType = mediaUrl ? (json?.media_type ?? "").slice(0, 60) : null;
+  const media = json?.media_url == null
+    ? null
+    : validateOwnedChatMediaReference({ userId: user.id, mediaUrl: json.media_url, mediaType: json.media_type });
+  if (json?.media_url != null && !media) {
+    return privateJson({ error: "You may only attach media uploaded by your own account with its validated type" }, { status: 403 });
+  }
+  const mediaUrl = media?.mediaUrl ?? null;
+  const mediaType = media?.mediaType ?? null;
   if (!body && !mediaUrl) {
-    return NextResponse.json({ error: "Empty message" }, { status: 400 });
+    return privateJson({ error: "Empty message" }, { status: 400 });
   }
   const info = getDb()
     .prepare("INSERT INTO dm_messages (sender_id, recipient_id, body, media_url, media_type) VALUES (?, ?, ?, ?, ?)")
     .run(user.id, peer.id, body, mediaUrl, mediaType);
-  return NextResponse.json({ ok: true, id: Number(info.lastInsertRowid) });
+  return privateJson({ ok: true, id: Number(info.lastInsertRowid) });
 }

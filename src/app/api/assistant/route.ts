@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { answerQuery } from "@/lib/assistant";
 import { llmReply } from "@/lib/llm";
+import { readBoundedJson } from "@/lib/http-body";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
       { status: 401 },
     );
   }
-  const json = (await req.json().catch(() => null)) as { message?: string } | null;
+  const json = (await readBoundedJson(req).catch(() => null)) as { message?: string } | null;
   const message = (json?.message ?? "").trim().slice(0, 500);
   if (!message) {
     return NextResponse.json({ error: "Empty message" }, { status: 400 });
