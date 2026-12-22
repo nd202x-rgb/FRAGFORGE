@@ -211,6 +211,25 @@ export function CheckoutClient({ accountEmail, accountName, checkoutEnabled }: {
     );
   }
 
+  // The server quote is authoritative: quoting can merge a pre-login anonymous
+  // cart into the account cart, while the read-only cart GET intentionally does
+  // not mutate/merge state. Review exactly the lines whose hash will be ordered.
+  const reviewItems = quote
+    ? quote.items.map((item) => ({
+        key: `quote-${item.productId}-${item.variantId ?? "base"}`,
+        title: item.productTitle,
+        variantName: item.variantName,
+        quantity: item.quantity,
+        lineTotal: formatClientMoney(item.lineTotal),
+      }))
+    : cart.items.map((item) => ({
+        key: `cart-${item.id}`,
+        title: item.productTitle,
+        variantName: item.variantName,
+        quantity: item.quantity,
+        lineTotal: item.displayLineTotal.formatted,
+      }));
+
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <section className="store-card p-5 sm:p-7">
@@ -295,10 +314,10 @@ export function CheckoutClient({ accountEmail, accountName, checkoutEnabled }: {
       <aside className="store-card h-fit p-6 lg:sticky lg:top-24">
         <p className="text-xs font-black uppercase tracking-[0.22em] text-zinc-500">Server-verified order</p>
         <div className="mt-5 space-y-3">
-          {cart.items.map((item) => (
-            <div key={item.id} className="flex justify-between gap-3 text-sm">
-              <span className="font-bold text-zinc-800">{item.productTitle}{item.variantName ? ` — ${item.variantName}` : ""} × {item.quantity}</span>
-              <span className="font-black text-zinc-950">{item.displayLineTotal.formatted}</span>
+          {reviewItems.map((item) => (
+            <div key={item.key} className="flex justify-between gap-3 text-sm">
+              <span className="font-bold text-zinc-800">{item.title}{item.variantName ? ` — ${item.variantName}` : ""} × {item.quantity}</span>
+              <span className="font-black text-zinc-950">{item.lineTotal}</span>
             </div>
           ))}
         </div>

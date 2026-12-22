@@ -205,7 +205,7 @@ function calculateServerCheckoutPricing(
     .all(input.cartId) as unknown as CartItemRow[];
   if (items.length === 0) throw new Error("Cart is empty");
   const invalidItem = items.find((item) => {
-    if (!item.slug || item.product_status !== "published") return true;
+    if (!item.slug || !item.title || item.product_status !== "published") return true;
     if (!["approved", "licensed", "supplier_provided"].includes(item.content_rights_status ?? "")) return true;
     if (!["genuine_evidence", "licensed", "not_applicable"].includes(item.authenticity_status ?? "")) return true;
     if (item.variant_id && (!item.variant_name || item.variant_active !== 1)) return true;
@@ -309,6 +309,8 @@ export function calculateCheckoutQuote(options: {
     items: pricing.pricedItems.map(({ item, unitPriceMinor, lineTotalMinor }) => ({
       productId: item.product_id,
       variantId: item.variant_id,
+      productTitle: item.title as string,
+      variantName: item.variant_name ?? null,
       quantity: item.quantity,
       unitPrice: { amountMinor: unitPriceMinor, currency: pricing.currency },
       lineTotal: { amountMinor: lineTotalMinor, currency: pricing.currency },

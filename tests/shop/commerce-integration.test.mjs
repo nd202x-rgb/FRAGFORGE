@@ -124,6 +124,8 @@ test("manual product approval, cart, atomic order, outbox dedupe and private ful
 
   process.env.ADMIN_ORDER_EMAIL = "orders@example.com";
   const checkoutQuote = calculateCheckoutQuote({ cartId: cart.id, userId: admin.id, countryCode: "US", db });
+  assert.equal(checkoutQuote.items[0].productTitle, "Verified Test Diecast");
+  assert.equal(checkoutQuote.items[0].variantName, "Red");
   const order = createOrderFromCart(
     {
       cartId: cart.id,

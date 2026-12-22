@@ -168,6 +168,8 @@ export interface StorefrontCartDTO extends Omit<PublicCartDTO, "items"> {
 export interface PublicCheckoutQuoteItemDTO {
   productId: number;
   variantId: number | null;
+  productTitle: string;
+  variantName: string | null;
   quantity: number;
   unitPrice: PublicMoneyDTO;
   lineTotal: PublicMoneyDTO;
