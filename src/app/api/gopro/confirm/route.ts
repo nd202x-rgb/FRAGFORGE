@@ -35,8 +35,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Session belongs to another account" }, { status: 403 });
     }
     if (verifiedGoProCheckoutSession(session, user.id)) {
-      grantGoProFromVerifiedSession(session);
-      return NextResponse.json({ pro: true });
+      const grant = await grantGoProFromVerifiedSession(session);
+      return NextResponse.json({
+        pro: grant.granted,
+        status: session.status,
+        paymentStatus: session.payment_status ?? null,
+        subscriptionStatus: grant.subscriptionStatus,
+      });
     }
     // Subscription/asynchronous flows can reach a completed browser return before
     // capture. Only payment_status='paid' plus exact mode/amount/product metadata

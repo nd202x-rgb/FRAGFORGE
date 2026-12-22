@@ -53,8 +53,12 @@ export async function POST(request: Request) {
       // server-to-server and require captured payment + exact product/mode/amount.
       const session = await stripeFetch(`/checkout/sessions/${encodeURIComponent(sessionId)}`);
       if (!verifiedGoProCheckoutSession(session)) throw new Error("Retrieved checkout session is not verified paid GO PRO evidence");
-      grantGoProFromVerifiedSession(session);
-      return NextResponse.json({ received: true, processed: true });
+      const grant = await grantGoProFromVerifiedSession(session);
+      return NextResponse.json({
+        received: true,
+        processed: grant.granted,
+        ...(grant.granted ? {} : { reason: `subscription is ${grant.subscriptionStatus}` }),
+      });
     }
 
     if (event.type === "customer.subscription.deleted") {

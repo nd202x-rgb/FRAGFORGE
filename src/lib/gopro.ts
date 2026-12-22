@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getDb } from "./db";
+import { stripeFetch } from "./stripe";
 
 
 export function missingGoProPaymentConfiguration(): string[] {
@@ -49,14 +50,31 @@ export function verifiedGoProCheckoutSession(session: any, expectedUserId?: numb
   return Boolean(session.client_reference_id && session.subscription && session.customer);
 }
 
-/** Grants only after strict server-retrieved checkout/payment validation. */
-export function grantGoProFromVerifiedSession(session: any): { userId: number; alreadyActive: boolean } {
+/** Grants only when strict checkout/payment evidence still belongs to a live subscription. */
+export async function grantGoProFromVerifiedSession(session: any): Promise<{
+  userId: number;
+  alreadyActive: boolean;
+  granted: boolean;
+  subscriptionStatus: string;
+}> {
   if (!verifiedGoProCheckoutSession(session)) throw new Error("Checkout session is not verified paid GO PRO subscription evidence");
   const userId = Number(session.client_reference_id);
   if (!Number.isSafeInteger(userId) || userId <= 0) throw new Error("GO PRO session has no valid account reference");
+  // A paid historical Checkout Session remains paid forever, even after the
+  // subscription is cancelled, fully refunded or disputed. Reconcile the current
+  // subscription server-to-server so replayed confirmation/webhook evidence
+  // cannot clear a later revocation.
+  const subscription = await stripeFetch(`/subscriptions/${encodeURIComponent(String(session.subscription))}`);
+  if (String(subscription.id) !== String(session.subscription) || String(subscription.customer) !== String(session.customer)) {
+    throw new Error("Retrieved GO PRO subscription does not match the verified checkout customer/subscription");
+  }
+  const subscriptionStatus = String(subscription.status ?? "unknown");
   const db = getDb();
   const before = db.prepare("SELECT pro FROM users WHERE id = ?").get(userId) as { pro: number } | undefined;
   if (!before) throw new Error("GO PRO session belongs to an unknown account");
+  if (!["active", "trialing"].includes(subscriptionStatus)) {
+    return { userId, alreadyActive: before.pro === 1, granted: false, subscriptionStatus };
+  }
   db.prepare(
     `UPDATE users SET pro = 1,
      pro_stripe_customer_id = ?,
@@ -71,7 +89,7 @@ export function grantGoProFromVerifiedSession(session: any): { userId: number; a
     String(session.id),
     userId,
   );
-  return { userId, alreadyActive: before.pro === 1 };
+  return { userId, alreadyActive: before.pro === 1, granted: true, subscriptionStatus };
 }
 
 /** Revokes subscription entitlement for verified cancellation/payment-failure lifecycle events. */
