@@ -45,6 +45,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
   const router = useRouter();
   const [destinationCount, setDestinationCount] = useState(1);
   const [imagesText, setImagesText] = useState("");
+  const [uploadingCount, setUploadingCount] = useState(0);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ productId: number; importJobId: number } | null>(null);
@@ -52,6 +53,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
 
   async function uploadProductImage(file: File | undefined) {
     if (!file) return;
+    setUploadingCount((current) => current + 1);
     setError(null);
     try {
       const form = new FormData();
@@ -63,6 +65,8 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
       setImagesText((current) => `${current}${current.trim() ? "\n" : ""}${body.data?.url}|${alt}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Image upload failed");
+    } finally {
+      setUploadingCount((current) => Math.max(0, current - 1));
     }
   }
 
@@ -163,6 +167,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
       }
       setSuccess(body.data);
       formElement.reset();
+      setImagesText("");
       setDestinationCount(1);
       router.refresh();
     } catch (cause) {
@@ -323,7 +328,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
           <span className="admin-label">Verification notes *</span>
           <textarea required name="verificationNotes" rows={4} className="admin-textarea" placeholder="State exactly how and when you verified title, variants, price, shipping, destinations, stock and delivery estimates. Do not claim unverified facts." />
         </label>
-        <button disabled={pending} className="admin-button mt-5">{pending ? "Creating pending draft…" : "Create pending approval draft"}</button>
+        <button disabled={pending || uploadingCount > 0} className="admin-button mt-5">{pending ? "Creating pending draft…" : uploadingCount > 0 ? "Waiting for image upload…" : "Create pending approval draft"}</button>
       </section>
     </form>
   );
