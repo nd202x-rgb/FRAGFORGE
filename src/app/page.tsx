@@ -108,10 +108,7 @@ export default async function Home() {
 
   const automotive = published.filter((product) => productMatches(product, [/diecast/, /miniature/, /hot-wheels/, /lamborghini/, /ferrari/, /porsche/, /bugatti/, /nissan/, /toyota/, /dodge/, /nascar/]));
   const anime = published.filter((product) => productMatches(product, [/anime/, /figure/, /hatsune/, /miku/, /vocaloid/, /dragon-ball/, /one-piece/]));
-  const limited = published.filter((product) =>
-    product.variants.some((variant) => variant.stockStatus === "limited") ||
-    productMatches(product, [/limited/, /revent/, /gto/, /greatest idol/]),
-  );
+  const limited = published.filter((product) => product.variants.some((variant) => variant.stockStatus === "limited"));
   const newArrivals = published.slice(0, 4);
 
   const tiles: UniverseTile[] = [
@@ -171,7 +168,7 @@ export default async function Home() {
         eyebrow="Rare vault"
         title="Limited editions"
         copy="Low-production, hard-to-find or otherwise special pieces selected from the live published catalogue."
-        products={limited.length > 0 ? limited : published.slice(0, 4)}
+        products={limited.slice(0, 4)}
         href="/shop?sort=newest"
       />
       <ProductRail
