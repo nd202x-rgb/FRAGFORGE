@@ -875,6 +875,7 @@ body {
     display: -webkit-box;
     overflow: hidden;
     margin-top: 0.35rem;
+    padding-right: 5rem;
     font-size: 1rem;
     line-height: 1.2;
     -webkit-box-orient: vertical;
@@ -882,9 +883,24 @@ body {
   }
 
   .hero-copy > p:nth-of-type(2),
-  .hero-copy > p:last-of-type,
-  .hero-copy > a:last-of-type {
+  .hero-copy > p:last-of-type {
     display: none;
+  }
+
+  .hero-copy > a:last-of-type {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.65rem;
+    margin-top: 0;
+    font-size: 0;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .hero-copy > a:last-of-type::after {
+    content: "Collection →";
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
   }
 
   .hero-copy > div {
