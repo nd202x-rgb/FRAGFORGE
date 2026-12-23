@@ -1,5 +1,5 @@
 {
-  "name": "fragforge",
+  "name": "tessaro-collectibles",
   "version": "0.1.0",
   "private": true,
   "main": "electron/main.js",
@@ -10,7 +10,8 @@
     "lint": "eslint",
     "test": "node tests/shop/run-commerce-tests.mjs",
     "app:prepare": "npm run build && node electron/prepare.mjs",
-    "app:pack": "electron-builder --win --config electron-builder.yml"
+    "app:pack": "electron-builder --win --config electron-builder.yml",
+    "seed:demo": "node --conditions=react-server scripts/seed-tessaro-demo.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.0.0",
@@ -19,6 +20,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -26,6 +28,7 @@
     "@types/node": "^26.6.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "electron": "^44.5.1",
     "electron-builder": "^26.15.3",
     "eslint": "^9",

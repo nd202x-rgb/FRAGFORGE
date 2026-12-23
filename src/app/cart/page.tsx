@@ -4,7 +4,7 @@ import { StoreShell } from "@/components/shop/StoreShell";
 import { readShopPreferences } from "@/lib/shop/identity";
 import { checkoutPubliclyEnabled } from "@/lib/shop/payments";
 
-export const metadata: Metadata = { title: "Cart · FragForge Collectibles" };
+export const metadata: Metadata = { title: "Cart · Tessaro Collectibles" };
 export const dynamic = "force-dynamic";
 
 export default async function CartPage() {

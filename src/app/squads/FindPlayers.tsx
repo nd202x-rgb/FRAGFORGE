@@ -53,7 +53,7 @@ export function FindPlayers({
             Find <span className="text-neon">players</span>
           </h2>
           <p className="mt-1 text-sm text-mist">
-            Search anyone on FragForge and start a private chat — free for
+            Search anyone on Tessaro and start a private chat — free for
             every member.
           </p>
         </div>

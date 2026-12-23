@@ -93,7 +93,7 @@ function Player({ item, shorts, onClose }: { item: MediaItem; shorts: boolean; o
           />
         </div>
         <p className="px-4 py-2.5 text-xs text-faint">
-          {item.author} · {fmtViews(item.views)} views · plays inside FragForge
+          {item.author} · {fmtViews(item.views)} views · plays inside Tessaro
         </p>
       </div>
     </div>
@@ -283,7 +283,7 @@ export function MediaClient() {
       {tab === "instagram" && (
         <>
           <p className="mt-5 text-sm text-mist">
-            Official game accounts — browse posts and reels inside FragForge.
+            Official game accounts — browse posts and reels inside Tessaro.
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {IG_ACCOUNTS.map((c) => (

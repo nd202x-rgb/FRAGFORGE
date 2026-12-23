@@ -21,7 +21,7 @@ export async function StoreShell({ children }: { children: ReactNode }) {
       <section className="border-b border-zinc-950/10 bg-white/78 backdrop-blur-xl">
         <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:px-6 lg:grid-cols-[1fr_520px] lg:items-end">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-zinc-500">FragForge Collectibles</p>
+            <p className="text-xs font-black uppercase tracking-[0.28em] text-zinc-500">Tessaro Collectibles</p>
             <h2 className="store-heading-serif mt-1 text-3xl font-black text-zinc-950 sm:text-4xl">International collector storefront</h2>
             <p className="store-muted mt-2 max-w-3xl text-sm leading-6">
               Premium verified collectibles with transparent customer pricing. Supplier economics are never displayed publicly;

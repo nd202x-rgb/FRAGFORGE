@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getPublicOrderForUser } from "@/lib/shop/orders";
 import type { PublicMoneyDTO } from "@/lib/shop/types";
 
-export const metadata: Metadata = { title: "Order tracking · FragForge Collectibles" };
+export const metadata: Metadata = { title: "Order tracking · Tessaro Collectibles" };
 export const dynamic = "force-dynamic";
 
 function money(value: PublicMoneyDTO): string {

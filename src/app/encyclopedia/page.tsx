@@ -10,7 +10,7 @@ import {
 } from "@/lib/shop/content";
 
 export const metadata: Metadata = {
-  title: "Collector encyclopedias · FragForge Collectibles",
+  title: "Collector encyclopedias · Tessaro Collectibles",
   description: "Automotive, anime and fictional-universe encyclopedias for careful collectors.",
 };
 export const dynamic = "force-dynamic";

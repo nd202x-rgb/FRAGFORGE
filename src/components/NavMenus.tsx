@@ -27,15 +27,6 @@ const COMMUNITY_LINKS = [
   { href: "/connect", label: "Connect accounts" },
 ];
 
-const GAMING_LINKS = [
-  { href: "/games", label: "Game guides" },
-  { href: "/media", label: "Media" },
-  { href: "/browse", label: "Browse" },
-  { href: "/gear", label: "Gear" },
-  { href: "/emulators", label: "Emulators" },
-  { href: "/gopro", label: "GO PRO" },
-];
-
 type NavLink = { href: string; label: string };
 
 function MenuLinks({ links, onNavigate }: { links: NavLink[]; onNavigate: () => void }) {
@@ -136,7 +127,6 @@ export function NavMenus({ mode = "both" }: { mode?: "desktop" | "mobile" | "bot
         {desktop("shop", "Shop", SHOP_LINKS)}
         {desktop("encyclopedia", "Encyclopedia", KNOWLEDGE_LINKS)}
         {desktop("community", "Community", COMMUNITY_LINKS)}
-        {desktop("gaming", "Gaming", GAMING_LINKS)}
       </nav>
       )}
       {(mode === "both" || mode === "mobile") && (
@@ -156,7 +146,6 @@ export function NavMenus({ mode = "both" }: { mode?: "desktop" | "mobile" | "bot
             <MobileSection title="Collectibles" links={SHOP_LINKS} onNavigate={close} />
             <MobileSection title="Encyclopedia" links={KNOWLEDGE_LINKS} onNavigate={close} />
             <MobileSection title="Community" links={COMMUNITY_LINKS} onNavigate={close} />
-            <MobileSection title="Gaming academy" links={GAMING_LINKS} onNavigate={close} />
           </div>
         )}
       </div>

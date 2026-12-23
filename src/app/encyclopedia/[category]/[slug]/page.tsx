@@ -42,7 +42,7 @@ async function resolveArticle(props: PageProps<"/encyclopedia/[category]/[slug]"
 export async function generateMetadata(props: PageProps<"/encyclopedia/[category]/[slug]">): Promise<Metadata> {
   const resolved = await resolveArticle(props);
   if (!resolved) return {};
-  return { title: `${resolved.article.title} · FragForge Collectibles`, description: resolved.article.excerpt.slice(0, 160) };
+  return { title: `${resolved.article.title} · Tessaro Collectibles`, description: resolved.article.excerpt.slice(0, 160) };
 }
 
 export default async function EncyclopediaArticlePage(props: PageProps<"/encyclopedia/[category]/[slug]">) {
@@ -69,7 +69,7 @@ export default async function EncyclopediaArticlePage(props: PageProps<"/encyclo
             {article.excerpt && <p className="store-muted mt-4 max-w-3xl text-base leading-7">{article.excerpt}</p>}
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-b border-zinc-950/10 pb-5 text-xs font-bold text-zinc-500">
               {article.publishedAt && <span>Published {new Date(article.publishedAt).toLocaleDateString()}</span>}
-              <span>Original FragForge editorial content</span>
+              <span>Original Tessaro editorial content</span>
               <span>Facts are educational, not product certification</span>
             </div>
             <div className="mt-6">

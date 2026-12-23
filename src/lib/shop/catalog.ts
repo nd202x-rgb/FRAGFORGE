@@ -175,7 +175,7 @@ function assertPublicCatalogInputIsSafe(parsed: z.output<typeof manualProductSch
     }
     const supplierVariantIdNormalized = variant.supplierVariantId?.trim().toLowerCase() ?? "";
     if (supplierVariantIdNormalized && variant.sku.trim().toLowerCase()=== supplierVariantIdNormalized) {
-      throw new Error(`Variant ${variant.sku} uses the supplier variant identifier as its public SKU; use an independent FragForge SKU`);
+      throw new Error(`Variant ${variant.sku} uses the supplier variant identifier as its public SKU; use an independent Tessaro SKU`);
     }
     assertCustomerSafeText(variant.sku, "variant SKU");
     assertCustomerSafeText(variant.name, "variant name");

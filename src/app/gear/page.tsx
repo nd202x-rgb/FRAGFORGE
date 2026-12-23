@@ -29,7 +29,7 @@ export default function GearPage() {
         </p>
         <p className="mt-4 max-w-2xl text-sm text-mist">
           Looking for verified collectibles instead? Visit the{" "}
-          <Link href="/shop" className="font-bold text-neon hover:underline">FragForge Collectibles storefront</Link>{" "}
+          <Link href="/shop" className="font-bold text-neon hover:underline">Tessaro Collectibles storefront</Link>{" "}
           for customer-priced catalogue items managed through the new commerce workflow.
         </p>
       </Reveal>

@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "release/**",
     "electron/**",
     "next-env.d.ts",
+    // Vendored Draco decoder assets are third-party generated files, not app source.
+    "public/draco/**",
   ]),
 ]);
 

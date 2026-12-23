@@ -5,7 +5,7 @@ import { StoreShell } from "@/components/shop/StoreShell";
 import { getCurrentUser } from "@/lib/auth";
 import { checkoutPubliclyEnabled } from "@/lib/shop/payments";
 
-export const metadata: Metadata = { title: "Checkout · FragForge Collectibles" };
+export const metadata: Metadata = { title: "Checkout · Tessaro Collectibles" };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
@@ -28,7 +28,7 @@ export default async function CheckoutPage() {
           <div className="store-card mx-auto max-w-xl p-8 text-center">
             <h2 className="text-3xl font-black text-zinc-950">Sign in required</h2>
             <p className="store-muted mt-3 text-sm leading-6">
-              Final checkout requires a FragForge account so your server cart, order history, tracking updates and encrypted delivery details belong to the correct customer.
+              Final checkout requires a Tessaro account so your server cart, order history, tracking updates and encrypted delivery details belong to the correct customer.
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <Link href="/login?next=/checkout" className="store-button">Sign in</Link>

@@ -6,7 +6,7 @@ import { AuthError, requireAdmin } from "@/lib/auth";
 export const metadata: Metadata = {
   title: {
     default: "Commerce admin",
-    template: "%s · FragForge admin",
+    template: "%s · Tessaro admin",
   },
 };
 
@@ -48,7 +48,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </Link>
           ) : (
             <Link href="/" className="admin-button admin-button-secondary mt-6">
-              Return to FragForge
+              Return to Tessaro
             </Link>
           )}
         </div>
@@ -61,7 +61,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <div className="border-b border-zinc-900/10 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-zinc-500">FragForge Commerce</p>
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-zinc-500">Tessaro Commerce</p>
             <h1 className="mt-1 text-2xl font-black tracking-tight text-zinc-950">Administration</h1>
             <p className="admin-muted mt-1 text-sm">Signed in as {username}. Supplier economics are private and admin-only.</p>
           </div>

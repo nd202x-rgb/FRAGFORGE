@@ -31,7 +31,7 @@ export default async function AdminProductsPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/admin/products/import" className="admin-button">Import product</Link>
+          <Link href="/admin/products/new" className="admin-button">Add product</Link>
           <Link href="/admin/products/approval" className="admin-button admin-button-secondary">Approval queue</Link>
         </div>
       </div>
@@ -57,7 +57,7 @@ export default async function AdminProductsPage() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={11} className="px-4 py-10 text-center text-sm text-zinc-500">
-                  No products yet. Import a verified product to begin; no fake inventory is seeded.
+                  No products yet. Add a verified product to begin; no fake inventory is seeded.
                 </td>
               </tr>
             )}

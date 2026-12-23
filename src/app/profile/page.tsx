@@ -5,7 +5,7 @@ import { ProfileClient } from "./ProfileClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "My Profile — FragForge" };
+export const metadata = { title: "My Profile — Tessaro" };
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();

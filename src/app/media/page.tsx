@@ -4,7 +4,7 @@ import { MediaClient } from "./MediaClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Media corner — FragForge" };
+export const metadata = { title: "Media corner — Tessaro" };
 
 export default async function MediaPage() {
   const user = await getCurrentUser();

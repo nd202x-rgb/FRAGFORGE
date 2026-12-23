@@ -1,61 +1,50 @@
-import Link from "next/link";
 import Image from "next/image";
-import { GAMES } from "@/lib/games";
+import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-edge bg-panel/40">
+    <footer className="border-t border-white/10 bg-black">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="flex items-center gap-3">
-            <span className="relative block h-20 w-20 overflow-hidden rounded-xl">
-              <Image src="/logo.png" alt="FragForge by ND202" fill sizes="80px" className="object-cover" />
-            </span>
+          <div>
+            <Image
+              src="/branding/tessaro-logo-white.png"
+              alt="Tessaro Collectibles"
+              width={944}
+              height={461}
+              className="h-20 w-auto"
+            />
+            <p className="mt-2 text-xs uppercase tracking-[0.26em] text-zinc-500">International collector showroom</p>
           </div>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">
-            Forge your edge. Pro-level techniques, PvP strategies, drills and
-            gear for every competitive game — built by grinders, for grinders.
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
+            A cinematic marketplace for diecast cars, hypercar miniatures, anime figures and limited-edition collectibles — operated through a real admin-connected catalogue.
           </p>
         </div>
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-wider text-white">
-            Guides
-          </h4>
-          <ul className="mt-3 space-y-2 text-sm text-mist">
-            {GAMES.slice(0, 6).map((g) => (
-              <li key={g.slug}>
-                <Link href={`/games/${g.slug}`} className="hover:text-neon">
-                  {g.name}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/games" className="font-semibold text-neon">
-                All games →
-              </Link>
-            </li>
+          <h4 className="text-sm font-bold uppercase tracking-wider text-white">Shop</h4>
+          <ul className="mt-3 space-y-2 text-sm text-zinc-400">
+            <li><Link href="/shop/category/diecast-model-cars" className="hover:text-orange-300">Diecast model cars</Link></li>
+            <li><Link href="/shop/category/miniature-cars" className="hover:text-orange-300">Miniature cars</Link></li>
+            <li><Link href="/shop/category/hot-wheels" className="hover:text-orange-300">Hot Wheels</Link></li>
+            <li><Link href="/shop/category/anime-figures" className="hover:text-orange-300">Anime figures</Link></li>
+            <li><Link href="/shop" className="font-semibold text-orange-400">All collectibles →</Link></li>
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-wider text-white">
-            More
-          </h4>
-          <ul className="mt-3 space-y-2 text-sm text-mist">
-            <li><Link href="/shop" className="hover:text-neon">Collectibles shop</Link></li>
-            <li><Link href="/encyclopedia" className="hover:text-neon">Collector encyclopedias</Link></li>
-            <li><Link href="/community" className="hover:text-neon">Collector community</Link></li>
-            <li><Link href="/compare" className="hover:text-neon">Compare collectibles</Link></li>
-            <li><Link href="/gear" className="hover:text-neon">Gear picks</Link></li>
-            <li><Link href="/emulators" className="hover:text-neon">Emulators</Link></li>
-            <li><Link href="/connect" className="hover:text-neon">Connect accounts</Link></li>
-            <li><Link href="/register" className="hover:text-neon">Create account</Link></li>
+          <h4 className="text-sm font-bold uppercase tracking-wider text-white">Account &amp; owner</h4>
+          <ul className="mt-3 space-y-2 text-sm text-zinc-400">
+            <li><Link href="/cart" className="hover:text-orange-300">Cart</Link></li>
+            <li><Link href="/wishlist" className="hover:text-orange-300">Wishlist</Link></li>
+            <li><Link href="/orders" className="hover:text-orange-300">Order tracking</Link></li>
+            <li><Link href="/compare" className="hover:text-orange-300">Compare collectibles</Link></li>
+            <li><Link href="/encyclopedia" className="hover:text-orange-300">Collector encyclopedias</Link></li>
+            <li><Link href="/admin" className="hover:text-orange-300">Admin dashboard</Link></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-edge py-5 text-center text-xs text-faint">
-        FragForge is an unofficial gaming-guide hub and independent collectibles storefront.
-        Not affiliated with game publishers, vehicle manufacturers, anime studios or rights holders.
-        Encyclopedia content is educational; verify licensing, authenticity, prices, destination support and import duties before buying.
+      <div className="border-t border-white/10 py-5 text-center text-xs text-zinc-500">
+        Tessaro Collectibles is an independent storefront demonstration. Brand, vehicle, anime and character names remain the property of their respective owners.
+        Verify licensing, authenticity, destination support and import duties before buying. Demo imagery is used only to demonstrate the showroom experience.
       </div>
     </footer>
   );

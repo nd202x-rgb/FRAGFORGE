@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     });
     // Official API image URLs normally point at the supplier marketplace CDN.
     // They are deliberately not accepted as public image URLs. Copy the exact
-    // API-returned assets into validated FragForge-owned local storage instead;
+    // API-returned assets into validated Tessaro-owned local storage instead;
     // this operation itself remains impossible until written media reuse
     // authorization is explicitly configured along with the approved API state.
     const copiedImages = await copyAuthorizedAliExpressApiImages(normalized.sourceImages);

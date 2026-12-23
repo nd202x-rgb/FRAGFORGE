@@ -6,8 +6,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { listPublicCommunityPosts } from "@/lib/shop/content";
 
 export const metadata: Metadata = {
-  title: "Collector community · FragForge",
-  description: "Collector posts, comments, reports and moderation integrated with FragForge squads and messages.",
+  title: "Collector community · Tessaro",
+  description: "Collector posts, comments, reports and moderation integrated with Tessaro squads and messages.",
 };
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export default async function CommunityPage() {
             <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Collectors, without the noise.</h1>
             <p className="mt-3 max-w-2xl text-mist">
               A moderated collector forum for display setups, authenticity questions, collection care, encyclopedia discussion and public product comparisons.
-              It adds to the existing FragForge squad, group and messaging community rather than replacing it.
+              It adds to the existing Tessaro squad, group and messaging community rather than replacing it.
             </p>
           </div>
           <div className="panel p-4">
@@ -50,7 +50,7 @@ export default async function CommunityPage() {
           ) : (
             <div className="panel mt-6 p-5">
               <h2 className="text-xl font-extrabold text-white">Sign in to post</h2>
-              <p className="mt-2 text-sm text-mist">Anyone can read published collector discussions. Posting, commenting and reporting require a FragForge account so moderation decisions can be enforced.</p>
+              <p className="mt-2 text-sm text-mist">Anyone can read published collector discussions. Posting, commenting and reporting require a Tessaro account so moderation decisions can be enforced.</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link href="/login?next=/community" className="rounded-lg bg-neon px-4 py-2 text-sm font-bold text-void">Sign in</Link>
                 <Link href="/register" className="rounded-lg border border-edge-bright px-4 py-2 text-sm font-bold text-white">Join free</Link>
@@ -98,7 +98,7 @@ export default async function CommunityPage() {
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <div className="panel p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-faint">Existing FragForge community</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-faint">Existing Tessaro community</p>
             <h2 className="mt-2 text-xl font-extrabold text-white">Still here, still intact</h2>
             <div className="mt-4 space-y-3">
               {EXISTING_COMMUNITY_LINKS.map((link) => (

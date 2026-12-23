@@ -32,7 +32,7 @@ export default async function SquadsPage() {
       <Reveal delay={0.04}>
         <div className="panel mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-extrabold text-white">Collector community is now part of FragForge</h2>
+            <h2 className="font-extrabold text-white">Collector community is now part of Tessaro</h2>
             <p className="mt-1 text-sm text-mist">
               Discuss collectibles, encyclopedia guides and public comparisons without changing these squad rooms.
             </p>
