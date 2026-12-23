@@ -5,3 +5,5 @@ License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License text: https://creativecommons.org/licenses/by/4.0/
 
 This asset is used only as an interactive showroom concept visual. It is not a photograph or representation of the physical diecast product a customer receives.
+
+showroom-poster.webp is a derivative still capture of the same CC BY concept-model rendering, used only as a loading poster while the interactive model initializes.

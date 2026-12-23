@@ -549,12 +549,12 @@ body {
 .showroom-3d-status {
   position: absolute;
   left: 50%;
-  top: 48%;
+  bottom: 9%;
   z-index: 3;
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   color: rgba(255,255,255,0.58);
   font-size: 0.68rem;
   font-weight: 850;

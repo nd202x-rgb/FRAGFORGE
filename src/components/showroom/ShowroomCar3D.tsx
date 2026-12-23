@@ -206,7 +206,11 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
               if (renderer && scene) {
                 renderer.render(scene, camera);
                 renderedFrames += 1;
-                if (renderedFrames === 2) setStatus("ready");
+                if (renderedFrames === 2) {
+                  window.setTimeout(() => {
+                    if (!cancelled) setStatus("ready");
+                  }, 500);
+                }
               }
             });
           },
@@ -272,9 +276,13 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
     <div className="showroom-3d" aria-label="Interactive rotating 3D hypercar showroom model">
       <div ref={containerRef} className="showroom-3d-canvas" />
       {status !== "ready" && (
-        // Keep the selected product visible while the compressed interactive model downloads.
+        // Keep the dimensional concept visible while the compressed interactive model downloads.
         // eslint-disable-next-line @next/next/no-img-element -- static placeholder/fallback for the WebGL showroom.
-        <img src={fallbackImage} alt={fallbackAlt} className="showroom-3d-fallback-image" />
+        <img
+          src={status === "loading" ? "/showroom/showroom-poster.webp" : fallbackImage}
+          alt={status === "loading" ? "Red concept hypercar on the Tessaro showroom turntable" : fallbackAlt}
+          className="showroom-3d-fallback-image"
+        />
       )}
       {status === "loading" && (
         <div className="showroom-3d-status">
