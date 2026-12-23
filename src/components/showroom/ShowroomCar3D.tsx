@@ -5,6 +5,8 @@ import type * as Three from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
+const POSTER_PAINT_DELAY_MS = 650;
+
 interface ShowroomCar3DProps {
   paintColor: string;
   fallbackImage: string;
@@ -242,7 +244,7 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
     startupFrame = window.requestAnimationFrame(() => {
       startupTimer = window.setTimeout(() => {
         void initialize();
-      }, 0);
+      }, POSTER_PAINT_DELAY_MS);
     });
 
     return () => {
