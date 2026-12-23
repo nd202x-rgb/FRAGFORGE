@@ -176,6 +176,7 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
             paintMaterialRef.current = paintMaterial;
             showpiece.add(carModel);
 
+            let renderedFrames = 0;
             renderer?.setAnimationLoop(() => {
               if (!showroomVisible) return;
 
@@ -200,9 +201,12 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
               platform.rotation.y += 0.0014;
               ring.rotation.z += 0.0014;
               controls?.update();
-              if (renderer && scene) renderer.render(scene, camera);
+              if (renderer && scene) {
+                renderer.render(scene, camera);
+                renderedFrames += 1;
+                if (renderedFrames === 2) setStatus("ready");
+              }
             });
-            setStatus("ready");
           },
           undefined,
           () => setStatus("error"),
