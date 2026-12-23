@@ -60,6 +60,7 @@ export function ShowroomCar3D({ paintColor }: ShowroomCar3DProps) {
         scene.environment = environment;
 
         controls = new controlsModule.OrbitControls(camera, renderer.domElement);
+        renderer.domElement.style.touchAction = "pan-y";
         controls.enableDamping = true;
         controls.dampingFactor = 0.06;
         controls.enablePan = false;
