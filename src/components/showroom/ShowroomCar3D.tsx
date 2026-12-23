@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type * as Three from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
 interface ShowroomCar3DProps {
   paintColor: string;
@@ -25,6 +26,7 @@ export function ShowroomCar3D({ paintColor }: ShowroomCar3DProps) {
     let cancelled = false;
     let renderer: Three.WebGLRenderer | null = null;
     let controls: OrbitControls | null = null;
+    let dracoLoader: DRACOLoader | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let scene: Three.Scene | null = null;
 
@@ -112,7 +114,7 @@ export function ShowroomCar3D({ paintColor }: ShowroomCar3DProps) {
         scene.add(ring);
 
         const targetPaint = new THREE.Color(paintColor);
-        const dracoLoader = new dracoModule.DRACOLoader();
+        dracoLoader = new dracoModule.DRACOLoader();
         dracoLoader.setDecoderPath("/draco/");
         const loader = new gltfModule.GLTFLoader();
         loader.setDRACOLoader(dracoLoader);
@@ -196,6 +198,7 @@ export function ShowroomCar3D({ paintColor }: ShowroomCar3DProps) {
       cancelled = true;
       resizeObserver?.disconnect();
       controls?.dispose();
+      dracoLoader?.dispose();
       renderer?.setAnimationLoop(null);
       if (scene) {
         scene.traverse((object) => {
