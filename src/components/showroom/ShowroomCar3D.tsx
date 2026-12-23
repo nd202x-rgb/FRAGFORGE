@@ -9,17 +9,23 @@ interface ShowroomCar3DProps {
   paintColor: string;
   fallbackImage: string;
   fallbackAlt: string;
+  scrollProgress: number;
 }
 
-export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt }: ShowroomCar3DProps) {
+export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollProgress }: ShowroomCar3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const paintMaterialRef = useRef<Three.MeshPhysicalMaterial | null>(null);
   const targetPaintRef = useRef(paintColor);
+  const scrollProgressRef = useRef(scrollProgress);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     targetPaintRef.current = paintColor;
   }, [paintColor]);
+
+  useEffect(() => {
+    scrollProgressRef.current = scrollProgress;
+  }, [scrollProgress]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -94,13 +100,17 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt }: Showro
         coolFill.position.set(3.5, 1.5, 2.7);
         scene.add(coolFill);
 
+        const showpiece = new THREE.Group();
+        scene.add(showpiece);
+        let turntableRotation = 0;
+
         const platform = new THREE.Mesh(
           new THREE.CylinderGeometry(2.72, 2.72, 0.07, 128),
           new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.86, roughness: 0.28 }),
         );
         platform.position.y = -0.045;
         platform.receiveShadow = true;
-        scene.add(platform);
+        showpiece.add(platform);
 
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(2.72, 0.014, 12, 180),
@@ -114,7 +124,7 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt }: Showro
         );
         ring.rotation.x = Math.PI / 2;
         ring.position.y = 0.002;
-        scene.add(ring);
+        showpiece.add(ring);
 
         const targetPaint = new THREE.Color(paintColor);
         dracoLoader = new dracoModule.DRACOLoader();
@@ -162,12 +172,27 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt }: Showro
             });
 
             paintMaterialRef.current = paintMaterial;
-            scene.add(carModel);
+            showpiece.add(carModel);
 
             renderer?.setAnimationLoop(() => {
+              const scroll = scrollProgressRef.current;
               targetPaint.set(targetPaintRef.current);
               paintMaterial.color.lerp(targetPaint, 0.075);
-              carModel.rotation.y += 0.0042;
+
+              turntableRotation += 0.0042;
+              showpiece.rotation.y = turntableRotation + scroll * Math.PI * 1.35;
+              showpiece.position.z = scroll * 1.15;
+              showpiece.position.y = scroll * 0.04;
+              const targetScale = 1 - scroll * 0.28;
+              const easedScale = showpiece.scale.x + (targetScale - showpiece.scale.x) * 0.12;
+              showpiece.scale.setScalar(easedScale);
+
+              const targetFov = 37 + scroll * 8;
+              if (Math.abs(camera.fov - targetFov) > 0.01) {
+                camera.fov += (targetFov - camera.fov) * 0.12;
+                camera.updateProjectionMatrix();
+              }
+
               platform.rotation.y += 0.0014;
               ring.rotation.z += 0.0014;
               controls?.update();

@@ -354,7 +354,17 @@ body {
 }
 
 /* ---------- Tessaro cinematic showroom ---------- */
+.showroom-scroll-sequence {
+  position: relative;
+  height: 330vh;
+  background: #020203;
+}
+
 .showroom-hero {
+  position: sticky;
+  top: 4rem;
+  height: calc(100vh - 4rem);
+  min-height: 34rem;
   background: #020203;
   perspective: 1200px;
 }
@@ -366,7 +376,9 @@ body {
   width: 100%;
   height: 100%;
   opacity: 0.94;
+  transform-origin: 50% 44%;
   filter: drop-shadow(0 0 10px rgba(255,255,255,0.16));
+  will-change: transform, opacity;
 }
 
 .tunnel-line {
@@ -727,6 +739,54 @@ body {
   transform: translateY(-3px);
 }
 
+.hero-scroll-meter {
+  position: absolute;
+  right: clamp(1rem, 4vw, 4rem);
+  bottom: 5.7rem;
+  z-index: 7;
+  width: min(16rem, 25vw);
+  border-right: 2px solid rgba(255,110,24,0.68);
+  background: linear-gradient(270deg, rgba(0,0,0,0.55), rgba(0,0,0,0.14) 82%, transparent);
+  padding: 0.78rem 0.9rem;
+  backdrop-filter: blur(8px);
+}
+
+.hero-scroll-meter > p {
+  margin: 0;
+  color: #ff8a35;
+  font-size: 0.66rem;
+  font-weight: 950;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hero-scroll-meter > span {
+  display: block;
+  margin-top: 0.42rem;
+  color: rgba(255,255,255,0.62);
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.hero-scroll-track {
+  height: 2px;
+  margin-top: 0.68rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+}
+
+.hero-scroll-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ffffff, #ff6e18);
+  box-shadow: 0 0 12px rgba(255,110,24,0.8);
+  transform-origin: left;
+  will-change: transform;
+}
+
 .hero-gauge {
   position: absolute;
   right: clamp(1rem, 4vw, 4rem);
@@ -777,6 +837,26 @@ body {
 }
 
 @media (max-width: 900px) {
+  .showroom-scroll-sequence {
+    height: 285vh;
+  }
+
+  .showroom-hero {
+    min-height: 30rem;
+  }
+
+  .hero-scroll-meter {
+    top: 4.8rem;
+    right: 4vw;
+    bottom: auto;
+    width: 9rem;
+    padding: 0.48rem 0.58rem;
+  }
+
+  .hero-scroll-meter > span {
+    display: none;
+  }
+
   .hero-brand {
     top: 4%;
     font-size: clamp(3.1rem, 13vw, 5rem);
