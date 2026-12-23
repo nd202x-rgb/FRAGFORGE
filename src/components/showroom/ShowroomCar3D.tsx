@@ -39,6 +39,8 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
     let visibilityObserver: IntersectionObserver | null = null;
     let scene: Three.Scene | null = null;
     let showroomVisible = true;
+    let startupFrame = 0;
+    let startupTimer = 0;
 
     const initialize = async () => {
       try {
@@ -233,10 +235,16 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
       }
     };
 
-    void initialize();
+    startupFrame = window.requestAnimationFrame(() => {
+      startupTimer = window.setTimeout(() => {
+        void initialize();
+      }, 0);
+    });
 
     return () => {
       cancelled = true;
+      if (startupFrame) window.cancelAnimationFrame(startupFrame);
+      if (startupTimer) window.clearTimeout(startupTimer);
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
       controls?.dispose();
