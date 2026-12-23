@@ -36,7 +36,9 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
     let controls: OrbitControls | null = null;
     let dracoLoader: DRACOLoader | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let visibilityObserver: IntersectionObserver | null = null;
     let scene: Three.Scene | null = null;
+    let showroomVisible = true;
 
     const initialize = async () => {
       try {
@@ -55,7 +57,7 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
         renderer.setClearColor(0x000000, 0);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.18;
@@ -175,6 +177,8 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
             showpiece.add(carModel);
 
             renderer?.setAnimationLoop(() => {
+              if (!showroomVisible) return;
+
               const scroll = scrollProgressRef.current;
               targetPaint.set(targetPaintRef.current);
               paintMaterial.color.lerp(targetPaint, 0.075);
@@ -212,6 +216,11 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
           camera.updateProjectionMatrix();
           renderer.setSize(width, height, false);
         };
+        visibilityObserver = new IntersectionObserver(([entry]) => {
+          showroomVisible = entry?.isIntersecting ?? true;
+        });
+        visibilityObserver.observe(containerRef.current);
+
         resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(containerRef.current);
         resize();
@@ -225,6 +234,7 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
     return () => {
       cancelled = true;
       resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
       controls?.dispose();
       dracoLoader?.dispose();
       renderer?.setAnimationLoop(null);
@@ -249,6 +259,11 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
   return (
     <div className="showroom-3d" aria-label="Interactive rotating 3D hypercar showroom model">
       <div ref={containerRef} className="showroom-3d-canvas" />
+      {status !== "ready" && (
+        // Keep the selected product visible while the compressed interactive model downloads.
+        // eslint-disable-next-line @next/next/no-img-element -- static placeholder/fallback for the WebGL showroom.
+        <img src={fallbackImage} alt={fallbackAlt} className="showroom-3d-fallback-image" />
+      )}
       {status === "loading" && (
         <div className="showroom-3d-status">
           <span />
@@ -256,11 +271,7 @@ export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt, scrollPr
         </div>
       )}
       {status === "error" && (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- emergency static fallback when WebGL/model rendering is unavailable. */}
-          <img src={fallbackImage} alt={fallbackAlt} className="showroom-3d-fallback-image" />
-          <div className="showroom-3d-status showroom-3d-error">3D unavailable — showing product photograph</div>
-        </>
+        <div className="showroom-3d-status showroom-3d-error">3D unavailable — showing product photograph</div>
       )}
       <div className="showroom-3d-note">
         {status === "error" ? (
