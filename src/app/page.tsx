@@ -94,16 +94,22 @@ export default async function Home() {
   );
   const heroPriority = [...published].sort((a, b) => {
     const score = (product: StorefrontProductDTO) => {
-      if (productMatches(product, [/revent/])) return 0;
-      if (productMatches(product, [/aventador/])) return 1;
-      if (productMatches(product, [/lamborghini/, /ferrari/, /porsche/, /bugatti/])) return 2;
-      if (product.category?.slug === "anime-figures") return 4;
-      return 3;
+      if (productMatches(product, [/f12/])) return 0;
+      if (productMatches(product, [/250 gto/])) return 1;
+      if (productMatches(product, [/revent/])) return 2;
+      if (productMatches(product, [/lamborghini/, /ferrari/, /porsche/, /bugatti/])) return 3;
+      if (product.category?.slug === "anime-figures") return 5;
+      return 4;
     };
     return score(a) - score(b);
   });
-  const heroItems = heroPriority.length > 0
-    ? heroPriority.slice(0, 5).map(heroItem)
+  const cutoutShowcase = heroPriority.filter((product) => {
+    const image = product.images.find((entry) => entry.isPrimary) ?? product.images[0];
+    return image?.url.toLowerCase().endsWith(".webp");
+  });
+  const showcaseSource = cutoutShowcase.length > 0 ? cutoutShowcase : heroPriority;
+  const heroItems = showcaseSource.length > 0
+    ? showcaseSource.slice(0, 4).map(heroItem)
     : FALLBACK_ITEMS;
 
   const automotive = published.filter((product) => productMatches(product, [/diecast/, /miniature/, /hot-wheels/, /lamborghini/, /ferrari/, /porsche/, /bugatti/, /nissan/, /toyota/, /dodge/, /nascar/]));
