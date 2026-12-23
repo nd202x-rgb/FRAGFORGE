@@ -707,7 +707,7 @@ body {
     padding: 0.85rem;
   }
 
-  .hero-copy p:nth-of-type(2),
+  .hero-copy > p:nth-of-type(2),
   .hero-copy > p:last-of-type {
     display: none;
   }
