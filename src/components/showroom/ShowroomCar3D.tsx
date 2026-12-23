@@ -7,9 +7,11 @@ import type { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
 interface ShowroomCar3DProps {
   paintColor: string;
+  fallbackImage: string;
+  fallbackAlt: string;
 }
 
-export function ShowroomCar3D({ paintColor }: ShowroomCar3DProps) {
+export function ShowroomCar3D({ paintColor, fallbackImage, fallbackAlt }: ShowroomCar3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const paintMaterialRef = useRef<Three.MeshPhysicalMaterial | null>(null);
   const targetPaintRef = useRef(paintColor);
@@ -229,13 +231,23 @@ export function ShowroomCar3D({ paintColor }: ShowroomCar3DProps) {
         </div>
       )}
       {status === "error" && (
-        <div className="showroom-3d-status showroom-3d-error">3D showroom unavailable in this browser</div>
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- emergency static fallback when WebGL/model rendering is unavailable. */}
+          <img src={fallbackImage} alt={fallbackAlt} className="showroom-3d-fallback-image" />
+          <div className="showroom-3d-status showroom-3d-error">3D unavailable — showing product photograph</div>
+        </>
       )}
       <div className="showroom-3d-note">
-        Interactive concept model · not product photography ·{" "}
-        <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6" target="_blank" rel="noreferrer">
-          Ferrari 458 Italia model by vicent091036, CC BY 4.0
-        </a>
+        {status === "error" ? (
+          "Static fallback shown because interactive rendering is unavailable"
+        ) : (
+          <>
+            Interactive concept model · not product photography ·{" "}
+            <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6" target="_blank" rel="noreferrer">
+              Ferrari 458 Italia model by vicent091036, CC BY 4.0
+            </a>
+          </>
+        )}
       </div>
     </div>
   );

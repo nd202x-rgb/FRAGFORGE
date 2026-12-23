@@ -78,7 +78,11 @@ export function ShowroomHero({ items }: { items: ShowroomHeroItem[] }) {
       <div className="hero-vignette" aria-hidden="true" />
 
       <div className="hero-product hero-product-3d">
-        <ShowroomCar3D paintColor={SHOWROOM_PAINTS[selected % SHOWROOM_PAINTS.length]} />
+        <ShowroomCar3D
+          paintColor={SHOWROOM_PAINTS[selected % SHOWROOM_PAINTS.length]}
+          fallbackImage={item.image}
+          fallbackAlt={item.title}
+        />
         <div className="hero-floor-glow" aria-hidden="true" />
       </div>
 
