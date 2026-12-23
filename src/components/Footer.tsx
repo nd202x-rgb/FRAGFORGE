@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Footer() {
@@ -5,14 +6,15 @@ export function Footer() {
     <footer className="border-t border-white/10 bg-black">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-orange-400/50 bg-gradient-to-br from-zinc-950 to-zinc-800 text-2xl font-black text-orange-400">
-              T
-            </span>
-            <div>
-              <p className="text-xl font-black tracking-[-0.04em] text-white">Tessaro Collectibles</p>
-              <p className="text-xs uppercase tracking-[0.26em] text-zinc-500">International collector showroom</p>
-            </div>
+          <div>
+            <Image
+              src="/branding/tessaro-logo-white.png"
+              alt="Tessaro Collectibles"
+              width={944}
+              height={461}
+              className="h-20 w-auto"
+            />
+            <p className="mt-2 text-xs uppercase tracking-[0.26em] text-zinc-500">International collector showroom</p>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
             A cinematic marketplace for diecast cars, hypercar miniatures, anime figures and limited-edition collectibles — operated through a real admin-connected catalogue.

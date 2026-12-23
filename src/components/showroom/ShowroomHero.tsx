@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ShowroomCar3D } from "./ShowroomCar3D";
 
 export interface ShowroomHeroItem {
   id: string;
@@ -32,6 +33,8 @@ function octagonPoints(cx: number, cy: number, width: number, height: number): s
     [cx - x, cy - y + bevelY],
   ].map(([pointX, pointY]) => `${pointX},${pointY}`).join(" ");
 }
+
+const SHOWROOM_PAINTS = ["#e32212", "#ff6e18", "#c8ccd2", "#8f1016"];
 
 export function ShowroomHero({ items }: { items: ShowroomHeroItem[] }) {
   const safeItems = useMemo(() => items.slice(0, 4), [items]);
@@ -74,12 +77,8 @@ export function ShowroomHero({ items }: { items: ShowroomHeroItem[] }) {
 
       <div className="hero-vignette" aria-hidden="true" />
 
-      <div key={item.id} className="hero-product">
-        {/* eslint-disable-next-line @next/next/no-img-element -- local administrator/demo showroom imagery; native lazy loading is intentional. */}
-        <img src={item.image} alt={item.title} className="hero-product-image" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative reflection of the same local showroom image. */}
-        <img src={item.image} alt="" className="hero-product-reflection" aria-hidden="true" />
-        <div className="hero-turntable" aria-hidden="true" />
+      <div className="hero-product hero-product-3d">
+        <ShowroomCar3D paintColor={SHOWROOM_PAINTS[selected % SHOWROOM_PAINTS.length]} />
         <div className="hero-floor-glow" aria-hidden="true" />
       </div>
 

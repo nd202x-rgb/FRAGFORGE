@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
 import { UserMenu } from "./UserMenu";
@@ -8,13 +9,15 @@ export async function Nav() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-black/72 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="group flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-orange-400/50 bg-gradient-to-br from-zinc-950 to-zinc-800 text-lg font-black text-orange-400 shadow-[0_0_24px_rgba(255,110,24,0.2)] transition-transform group-hover:rotate-6">
-            T
-          </span>
-          <span className="text-lg font-extrabold tracking-[-0.04em] text-white">
-            Tessaro <span className="text-orange-400">Collectibles</span>
-          </span>
+        <Link href="/" className="group flex items-center gap-2.5" aria-label="Tessaro Collectibles home">
+          <Image
+            src="/branding/tessaro-logo-white.png"
+            alt="Tessaro Collectibles"
+            width={944}
+            height={461}
+            priority
+            className="h-11 w-auto transition-transform group-hover:scale-[1.025]"
+          />
         </Link>
         <NavMenus mode="desktop" />
         <div className="flex items-center gap-2">
