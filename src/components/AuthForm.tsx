@@ -34,12 +34,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setError(json.error ?? "Something went wrong");
       return;
     }
-    const next = searchParams.get("next") ?? "/games";
+    const next = searchParams.get("next") ?? "/shop";
     // Only same-origin absolute paths are valid. In particular '//host' is a
     // protocol-relative external URL, and backslashes can be normalized into
     // host separators by browser URL parsing.
     const isInternalPath = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") && !/[\u0000-\u001F\u007F]/.test(next);
-    router.push(isInternalPath ? next : "/games");
+    router.push(isInternalPath ? next : "/shop");
     router.refresh();
   }
 
@@ -51,8 +51,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </h1>
         <p className="mt-1 text-sm text-mist">
           {isRegister
-            ? "Track your grind across every game."
-            : "Sign in to sync your linked accounts."}
+            ? "Save collectibles, track orders and manage your collector profile."
+            : "Sign in to access your cart, wishlist, orders and collector profile."}
         </p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <label className="block">
@@ -78,7 +78,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 maxLength={24}
                 autoComplete="username"
                 className="mt-1.5 w-full rounded-lg border border-edge bg-void/60 px-3 py-2.5 text-sm outline-none transition-colors focus:border-neon"
-                placeholder="xShadowSlayer"
+                placeholder="collector-name"
               />
             </label>
           )}
