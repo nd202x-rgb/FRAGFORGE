@@ -364,7 +364,6 @@ body {
   position: sticky;
   top: 4rem;
   height: calc(100vh - 4rem);
-  min-height: 34rem;
   background: #020203;
   perspective: 1200px;
 }
@@ -841,9 +840,6 @@ body {
     height: 285vh;
   }
 
-  .showroom-hero {
-    min-height: 30rem;
-  }
 
   .hero-scroll-meter {
     top: 4.8rem;
