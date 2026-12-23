@@ -56,7 +56,7 @@ export default function NotifyPing() {
           if ("Notification" in window) {
             if (Notification.permission === "granted") {
               const n = new Notification(
-                `FragForge — ${newest?.username ?? "new message"}`,
+                `Tessaro — ${newest?.username ?? "new message"}`,
                 {
                   body: newest
                     ? `${newest.username}: ${String(newest.last_body ?? "").slice(0, 90)}`
@@ -74,7 +74,7 @@ export default function NotifyPing() {
         }
 
         document.title =
-          total > 0 ? `(${total}) FragForge` : "FragForge";
+          total > 0 ? `(${total}) Tessaro` : "Tessaro";
         lastTotal.current = total;
       } catch {
         /* offline */

@@ -1,7 +1,7 @@
 import { GAMES } from "./games";
 
 const SITE_MAP = `
-FragForge site map:
+Tessaro site map:
 - /shop — premium collectibles catalogue with search, filters, sorting and verified published products
 - /shop/category/<slug> — collectibles category catalogue pages
 - /shop/product/<slug> — product detail pages with galleries, specifications, variants, delivery truth and related products
@@ -27,7 +27,7 @@ FragForge site map:
 Games covered: ${GAMES.map((g) => `${g.name} (/games/${g.slug})`).join(", ")}
 `.trim();
 
-const SYSTEM_PROMPT = `You are FORGE AI, the resident guide on FragForge — a pro-gaming academy, premium international collectibles store, encyclopedia and collector community website.
+const SYSTEM_PROMPT = `You are FORGE AI, the resident guide on Tessaro — a pro-gaming academy, premium international collectibles store, encyclopedia and collector community website.
 
 ${SITE_MAP}
 

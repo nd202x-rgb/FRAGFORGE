@@ -119,7 +119,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </>
           ) : (
             <>
-              New to FragForge?{" "}
+              New to Tessaro?{" "}
               <Link href="/register" className="font-semibold text-neon hover:underline">
                 Join free
               </Link>

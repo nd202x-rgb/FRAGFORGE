@@ -4,7 +4,7 @@ import { GroupsClient } from "./GroupsClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Friend groups — FragForge" };
+export const metadata = { title: "Friend groups — Tessaro" };
 
 export default async function GroupsPage() {
   const user = await getCurrentUser();

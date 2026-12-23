@@ -90,7 +90,7 @@ export function getAliExpressAdapterState(): AliExpressAdapterState {
     requiredApprovalSteps: [
       "Apply through the official AliExpress Open Platform using the owner's real AliExpress account and request the Dropshipper/DS application scenario and API permission group.",
       "Provide the registered user, country/entry type, company or sole-proprietor evidence, legal representative identity, contact details, business scenario and complete the AliExpress Software Developer Data Compliance Assessment Questionnaire.",
-      "Confirm in writing whether a Sri Lankan-owned buyer-side dropshipping application is eligible and which content/images/fields may be stored and republished; only after that written authorization exists, set ALIEXPRESS_IMAGE_STORAGE_AUTHORIZED=true so official API image assets can be copied into FragForge-owned local storage rather than hotlinked.",
+      "Confirm in writing whether a Sri Lankan-owned buyer-side dropshipping application is eligible and which content/images/fields may be stored and republished; only after that written authorization exists, set ALIEXPRESS_IMAGE_STORAGE_AUTHORIZED=true so official API image assets can be copied into Tessaro-owned local storage rather than hotlinked.",
       "Set ALIEXPRESS_API_GATEWAY to the exact gateway shown in the approved Open Platform console; validate signed calls in the official test console, then set ALIEXPRESS_API_VALIDATED=true.",
       "Verify Sri Lanka shipping, currency handling, freight and supplier checkout manually or through the approved API before displaying claims.",
       "Keep automatic supplier ordering and supplier payment disabled; fulfillment remains administrator-approved and manual.",
@@ -315,7 +315,7 @@ function extractOfficialVariants(raw: unknown): NormalizedAliExpressImport["vari
         ? "limited" as const
         : stockText.includes("pre") ? "preorder" as const : stockNumber !== null && stockNumber > 0 ? "in_stock" as const : "unknown" as const;
     variants.push({
-      // Public SKUs are independent FragForge identifiers. Supplier variant
+      // Public SKUs are independent Tessaro identifiers. Supplier variant
       // identifiers remain only in private supply/import fields and must never
       // become a public correlation handle.
       sku: `FFV-${randomUUID().replaceAll("-", "").slice(0, 20).toUpperCase()}`,

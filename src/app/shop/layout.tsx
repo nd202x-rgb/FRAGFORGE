@@ -4,7 +4,7 @@ import { StoreShell } from "@/components/shop/StoreShell";
 export const metadata: Metadata = {
   title: {
     default: "Collectibles shop",
-    template: "%s · FragForge Collectibles",
+    template: "%s · Tessaro Collectibles",
   },
   description: "Premium international collectibles storefront with verified catalogue, customer-only pricing and transparent destination messaging.",
 };

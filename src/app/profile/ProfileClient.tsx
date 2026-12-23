@@ -170,7 +170,7 @@ export function ProfileClient({ initial }: { initial: Profile }) {
             >
               <p className="font-bold">Private messages →</p>
               <p className="mt-1 text-xs text-faint">
-                Chat 1:1 with anyone on FragForge
+                Chat 1:1 with anyone on Tessaro
               </p>
             </Link>
             <Link

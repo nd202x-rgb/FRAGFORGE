@@ -4,7 +4,7 @@ import { CompareClient } from "@/components/shop/CompareClient";
 import { StoreShell } from "@/components/shop/StoreShell";
 import { readShopPreferences } from "@/lib/shop/identity";
 
-export const metadata: Metadata = { title: "Compare collectibles · FragForge Collectibles" };
+export const metadata: Metadata = { title: "Compare collectibles · Tessaro Collectibles" };
 export const dynamic = "force-dynamic";
 
 export default async function ComparePage() {

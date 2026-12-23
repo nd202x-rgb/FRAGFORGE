@@ -16,8 +16,8 @@ export default async function AdminImportPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-6 max-w-4xl">
-        <p className="admin-chip">Manual paste-and-verify · no scraping</p>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-zinc-950">Import a verified supplier product</h1>
+        <p className="admin-chip">Add product · paste-and-verify · no scraping</p>
+        <h1 className="mt-3 text-3xl font-black tracking-tight text-zinc-950">Add a verified supplier product</h1>
         <p className="admin-muted mt-3 text-sm leading-6">
           Enter one individual product URL and facts you have personally verified. Missing scale, manufacturer, delivery or
           authenticity data must remain blank/unverified rather than being inferred. The product enters pending approval and is

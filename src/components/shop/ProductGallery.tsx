@@ -8,10 +8,10 @@ export function ProductGallery({ images, title }: { images: PublicProductImageDT
   const selected = images.find((image) => image.id === selectedId) ?? images[0];
   return (
     <div>
-      <div className="store-image-frame aspect-square">
+      <div className="store-image-frame product-stage aspect-[16/11]">
         {selected ? (
           // eslint-disable-next-line @next/next/no-img-element -- administrator-approved remote/local product asset; exact remote hosts are deliberately not broadly whitelisted.
-          <img src={selected.url} alt={selected.alt || title} className="h-full w-full object-cover" />
+          <img src={selected.url} alt={selected.alt || title} className="h-full w-full object-cover transition duration-500 hover:scale-[1.025]" />
         ) : (
           <div className="flex h-full items-center justify-center px-8 text-center text-xs font-bold uppercase tracking-[0.22em] text-zinc-400">
             Image pending rights verification

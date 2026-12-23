@@ -7,7 +7,7 @@ import { ConnectClient } from "./ConnectClient";
 
 export const metadata: Metadata = {
   title: "Connect accounts",
-  description: "Link Discord and game accounts to your FragForge profile.",
+  description: "Link Discord and game accounts to your Tessaro profile.",
 };
 
 export const dynamic = "force-dynamic";

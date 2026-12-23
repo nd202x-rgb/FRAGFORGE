@@ -19,7 +19,7 @@ async function categoryFromProps(props: PageProps<"/encyclopedia/[category]">) {
 export async function generateMetadata(props: PageProps<"/encyclopedia/[category]">): Promise<Metadata> {
   const resolved = await categoryFromProps(props);
   if (!resolved) return {};
-  return { title: `${resolved.section.label} · FragForge Collectibles`, description: resolved.section.description };
+  return { title: `${resolved.section.label} · Tessaro Collectibles`, description: resolved.section.description };
 }
 
 export default async function EncyclopediaCategoryPage(props: PageProps<"/encyclopedia/[category]">) {

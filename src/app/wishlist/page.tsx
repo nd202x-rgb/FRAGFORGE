@@ -3,7 +3,7 @@ import { StoreShell } from "@/components/shop/StoreShell";
 import { WishlistClient } from "@/components/shop/WishlistClient";
 import { readShopPreferences } from "@/lib/shop/identity";
 
-export const metadata: Metadata = { title: "Wishlist · FragForge Collectibles" };
+export const metadata: Metadata = { title: "Wishlist · Tessaro Collectibles" };
 export const dynamic = "force-dynamic";
 
 export default async function WishlistPage() {

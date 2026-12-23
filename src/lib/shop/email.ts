@@ -112,7 +112,7 @@ export function buildCustomerOrderStatusEmail(options: {
     : "";
   return {
     subject: `Order update - ${options.facts.orderNumber}`,
-    body: `Your FragForge Collectibles order has been updated.
+    body: `Your Tessaro Collectibles order has been updated.
 
 Order number: ${options.facts.orderNumber}
 Order status: ${options.status}
@@ -120,7 +120,7 @@ Payment status: ${options.facts.paymentStatus}
 ${options.note ? `Update: ${options.note}\n` : ""}${tracking}
 Order total: ${formatMoney(options.facts.totalMinor, options.facts.currency)}
 
-You can sign in and view this order in your FragForge order history. Import duties or taxes may be charged by your destination country and are not included unless explicitly stated.`,
+You can sign in and view this order in your Tessaro order history. Import duties or taxes may be charged by your destination country and are not included unless explicitly stated.`,
   };
 }
 

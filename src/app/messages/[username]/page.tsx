@@ -11,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  return { title: `Chat with ${decodeURIComponent(username)} — FragForge` };
+  return { title: `Chat with ${decodeURIComponent(username)} — Tessaro` };
 }
 
 export default async function DmPage({

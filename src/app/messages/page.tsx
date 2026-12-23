@@ -4,7 +4,7 @@ import { InboxClient } from "./InboxClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Messages — FragForge" };
+export const metadata = { title: "Messages — Tessaro" };
 
 export default async function MessagesPage() {
   const user = await getCurrentUser();

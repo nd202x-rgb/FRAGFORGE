@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { Assistant } from "@/components/Assistant";
 import NotifyPing from "@/components/NotifyPing";
 
 const geistSans = Geist({
@@ -18,15 +17,15 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "FragForge — Pro Gaming Academy",
-    template: "%s · FragForge",
+    default: "Tessaro Collectibles — cinematic international collectibles showroom",
+    template: "%s · Tessaro Collectibles",
   },
   description:
-    "Pro-level techniques, PvP guides, drills, gear picks and emulators for every popular competitive game.",
+    "Premium diecast cars, hypercar miniatures, anime figures and limited-edition collectibles in a cinematic international showroom.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "FragForge",
+    title: "Tessaro Collectibles",
     statusBarStyle: "black-translucent",
   },
   icons: { apple: "/logo-mark.png" },
@@ -46,7 +45,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Nav />
         <main className="flex-1">{children}</main>
         <Footer />
-        <Assistant />
         <NotifyPing />
       </body>
     </html>

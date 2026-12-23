@@ -1,13 +1,21 @@
 {
-  "name": "FragForge — Pro Gaming Academy",
-  "short_name": "FragForge",
-  "description": "Pro-level techniques, PvP guides, squad rooms and gear picks for every popular competitive game.",
+  "name": "Tessaro Collectibles \u2014 cinematic collectibles showroom",
+  "short_name": "Tessaro",
+  "description": "Premium international collectibles showroom for diecast cars, anime figures and limited editions.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",
   "theme_color": "#ff7a1a",
   "icons": [
-    { "src": "/logo-mark.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/logo-mark.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/logo-mark.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-mark.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

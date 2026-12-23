@@ -9,7 +9,7 @@ export function KnowledgeShell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.28em] text-zinc-500">FragForge knowledge archive</p>
+              <p className="text-xs font-black uppercase tracking-[0.28em] text-zinc-500">Tessaro knowledge archive</p>
               <h2 className="store-heading-serif mt-1 text-3xl font-black text-zinc-950 sm:text-4xl">Collector encyclopedias</h2>
               <p className="store-muted mt-2 max-w-3xl text-sm leading-6">
                 Original automotive, anime and fictional-universe reference material connected to the verified collectibles catalogue.

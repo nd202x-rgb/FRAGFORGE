@@ -13,7 +13,7 @@ export default async function AdminContentPage() {
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-3xl font-black tracking-tight text-zinc-950">Encyclopedia content</h1>
       <p className="admin-muted mt-1 max-w-3xl text-sm">
-        Automotive, anime and fictional-universe articles. The existing FragForge game guides remain untouched;
+        Automotive, anime and fictional-universe articles. The existing Tessaro game guides remain untouched;
         these are additive commerce-community encyclopedia entries.
       </p>
       <div className="mt-6">

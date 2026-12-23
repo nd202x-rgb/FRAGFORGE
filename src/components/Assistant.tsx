@@ -121,7 +121,7 @@ export function Assistant() {
               <div className="space-y-3">
                 <p className="rounded-2xl rounded-bl-sm border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm leading-relaxed text-white">
                   Hey! I know every technique, drill, spec and gear pick on
-                  FragForge. What are we grinding today?
+                  Tessaro. What are we grinding today?
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {SUGGESTIONS.map((s) => (

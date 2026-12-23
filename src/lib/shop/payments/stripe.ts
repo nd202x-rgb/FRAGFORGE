@@ -80,7 +80,7 @@ export class StripeShopPaymentProvider implements ShopPaymentProvider {
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": request.currency.toLowerCase(),
       "line_items[0][price_data][unit_amount]": String(request.amountMinor),
-      "line_items[0][price_data][product_data][name]": `FragForge order ${request.orderNumber}`,
+      "line_items[0][price_data][product_data][name]": `Tessaro order ${request.orderNumber}`,
     });
     const session = await stripeFetch("/checkout/sessions", {
       body,

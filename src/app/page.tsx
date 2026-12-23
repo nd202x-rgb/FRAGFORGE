@@ -1,240 +1,216 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { GAMES } from "@/lib/games";
-import { GameCard } from "@/components/GameCard";
-import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
+import { ShowroomHero, type ShowroomHeroItem } from "@/components/showroom/ShowroomHero";
+import { ProductRail, UniverseGrid, type UniverseTile } from "@/components/showroom/ShowroomRails";
+import { listPublishedProducts } from "@/lib/shop/catalog";
+import { readShopPreferences } from "@/lib/shop/identity";
+import { decorateProductsForStorefront } from "@/lib/shop/storefront";
+import type { StorefrontProductDTO } from "@/lib/shop/types";
 
-const TICKER = [...GAMES, ...GAMES];
+export const metadata: Metadata = {
+  title: "Tessaro Collectibles — cinematic international collectibles showroom",
+  description: "A futuristic premium showroom for diecast cars, hypercar miniatures, anime figures and limited-edition collectibles.",
+};
 
-const FEATURES = [
+export const dynamic = "force-dynamic";
+
+const FALLBACK_ITEMS: ShowroomHeroItem[] = [
   {
-    icon: "⚔",
-    title: "Pro PvP techniques",
-    body: "Counter-strafing, flick shots, wave management, whiff punishing — broken down step by step per game.",
+    id: "fallback-reventon",
+    title: "Lamborghini Reventón 1:18 scale diecast",
+    eyebrow: "Hypercar collection",
+    brand: "Lamborghini",
+    scale: "1:18",
+    price: "$249.00",
+    image: "/showroom/lamborghini-reventon.webp",
+    href: "/shop/category/miniature-cars",
+    availability: "Showcase preview",
+    description: "A cinematic centerpiece for the hypercar vault: sharp angles, dark metallic presence and exhibition-grade scale-model drama.",
   },
   {
-    icon: "🎯",
-    title: "Daily drills",
-    body: "Structured practice routines that actually move your rank, tuned to each game's skill pillars.",
+    id: "fallback-aventador",
+    title: "Bburago Lamborghini Aventador 1:18",
+    eyebrow: "Diecast universe",
+    brand: "Bburago · Lamborghini",
+    scale: "1:18",
+    price: "$49.99",
+    image: "/showroom/lamborghini-aventador-bburago.jpg",
+    href: "/shop/category/diecast-model-cars",
+    availability: "Showcase preview",
+    description: "Bright supercar energy for a collectors' shelf, presented with premium showroom lighting instead of ordinary marketplace tiles.",
   },
   {
-    icon: "🖥",
-    title: "Gear that matters",
-    body: "Real mice, monitors and laptops the pros use — price-checked against Amazon and AliExpress.",
+    id: "fallback-miku",
+    title: "Hatsune Miku Greatest Idol figure",
+    eyebrow: "Anime universe",
+    brand: "Good Smile Company · Vocaloid",
+    scale: "1/8 scale",
+    price: "$189.99",
+    image: "/showroom/hatsune-miku-greatest-idol.jpg",
+    href: "/shop/category/anime-figures",
+    availability: "Showcase preview",
+    description: "Anime centerpiece energy with luminous color, character presence and the kind of presentation serious figure collectors expect.",
   },
   {
-    icon: "🕹",
-    title: "Emulator corner",
-    body: "Legal emulation setup guides for retro titles — from Dolphin to RPCS3 with official sources.",
-  },
-  {
-    icon: "🤝",
-    title: "Squad up",
-    body: "Link your Discord, Steam and Riot accounts so your grind follows you across every title.",
-  },
-  {
-    icon: "📊",
-    title: "Meta tracking",
-    body: "What the current patch rewards — and how the top 0.1% exploit it before it gets nerfed.",
+    id: "fallback-f12",
+    title: "Hot Wheels Ferrari F12 Berlinetta",
+    eyebrow: "Limited editions",
+    brand: "Hot Wheels · Ferrari",
+    scale: "1:64",
+    price: "$14.99",
+    image: "/showroom/ferrari-f12-hotwheels.webp",
+    href: "/shop/category/hot-wheels",
+    availability: "Showcase preview",
+    description: "Compact Italian exotica in the 1:64 collecting format — small scale, high presence, instantly recognizable.",
   },
 ];
 
-export default function Home() {
+function heroItem(product: StorefrontProductDTO, index: number): ShowroomHeroItem {
+  const image = product.images.find((entry) => entry.isPrimary) ?? product.images[0];
+  return {
+    id: String(product.id),
+    title: product.title,
+    eyebrow: product.category?.name ?? ["Diecast universe", "Hypercar collection", "Anime universe", "Limited editions"][index % 4],
+    brand: [product.manufacturer, product.brand].filter(Boolean).join(" · ") || "Verified collectible",
+    scale: product.scale ?? "Collector scale",
+    price: product.displayPrice?.formatted ?? "Price pending",
+    image: image?.url ?? FALLBACK_ITEMS[index % FALLBACK_ITEMS.length].image,
+    href: `/shop/product/${product.slug}`,
+    availability: product.availability === "available" ? "Available now" : product.availability === "unavailable" ? "Unavailable" : "Availability verification pending",
+    description: product.description || "An administrator-verified collectible presented inside the Tessaro cinematic showroom.",
+  };
+}
+
+function productMatches(product: StorefrontProductDTO, patterns: RegExp[]): boolean {
+  const haystack = [product.title, product.category?.slug, product.category?.name, product.brand, product.manufacturer].filter(Boolean).join(" ").toLowerCase();
+  return patterns.some((pattern) => pattern.test(haystack));
+}
+
+export default async function Home() {
+  const preference = await readShopPreferences();
+  const published = decorateProductsForStorefront(
+    listPublishedProducts({ sort: "newest", limit: 24 }),
+    preference,
+  );
+  const heroPriority = [...published].sort((a, b) => {
+    const score = (product: StorefrontProductDTO) => {
+      if (productMatches(product, [/revent/])) return 0;
+      if (productMatches(product, [/aventador/])) return 1;
+      if (productMatches(product, [/lamborghini/, /ferrari/, /porsche/, /bugatti/])) return 2;
+      if (product.category?.slug === "anime-figures") return 4;
+      return 3;
+    };
+    return score(a) - score(b);
+  });
+  const heroItems = heroPriority.length > 0
+    ? heroPriority.slice(0, 5).map(heroItem)
+    : FALLBACK_ITEMS;
+
+  const automotive = published.filter((product) => productMatches(product, [/diecast/, /miniature/, /hot-wheels/, /lamborghini/, /ferrari/, /porsche/, /bugatti/, /nissan/, /toyota/, /dodge/, /nascar/]));
+  const anime = published.filter((product) => productMatches(product, [/anime/, /figure/, /hatsune/, /miku/, /vocaloid/, /dragon-ball/, /one-piece/]));
+  const limited = published.filter((product) =>
+    product.variants.some((variant) => variant.stockStatus === "limited") ||
+    productMatches(product, [/limited/, /revent/, /gto/, /greatest idol/]),
+  );
+  const newArrivals = published.slice(0, 4);
+
+  const tiles: UniverseTile[] = [
+    {
+      title: "The Diecast Universe",
+      kicker: "Miniatures · JDM · scale icons",
+      copy: "Precision diecast cars and compact collectibles staged like exhibits in a black-glass vault.",
+      href: "/shop/category/diecast-model-cars",
+      image: "/showroom/dodge-chargers-diecast.jpg",
+      tone: "orange",
+    },
+    {
+      title: "The Hypercar Collection",
+      kicker: "Lamborghini · Ferrari · Porsche · Bugatti",
+      copy: "Low light, metallic silver, orange accents and centerpiece supercar silhouettes.",
+      href: "/shop/category/miniature-cars",
+      image: "/showroom/lamborghini-reventon.webp",
+      tone: "silver",
+    },
+    {
+      title: "The Anime Universe",
+      kicker: "Scale figures · prize figures · statues",
+      copy: "Character pieces presented with luminous color and gallery-style reverence.",
+      href: "/shop/category/anime-figures",
+      image: "/showroom/hatsune-miku-family-mart.jpg",
+      tone: "cyan",
+    },
+    {
+      title: "Limited Editions",
+      kicker: "Rare · exclusive · numbered",
+      copy: "High-contrast presentations for pieces that deserve a slower, more ceremonial reveal.",
+      href: "/shop?sort=newest",
+      image: "/showroom/ferrari-250gto-hotwheels.webp",
+      tone: "red",
+    },
+  ];
+
   return (
-    <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden px-4 pb-24 pt-24 text-center sm:px-6">
-        <div className="bg-grid absolute inset-0 -z-10" />
-        <div className="absolute -top-32 left-1/2 -z-10 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-vio/25 blur-[120px]" />
-        <div className="absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-neon/15 blur-[110px]" />
-        <div className="scanline absolute inset-0 -z-10 overflow-hidden" />
-        <Reveal>
-          <span className="chip">pro-gaming academy · 23 games · 200+ techniques</span>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-black leading-[1.05] tracking-tight sm:text-7xl">
-            FORGE YOUR
-            <span className="block bg-gradient-to-r from-white via-neon to-orange-600 bg-clip-text text-transparent">
-              EDGE.
-            </span>
-          </h1>
-        </Reveal>
-        <Reveal delay={0.16}>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-mist">
-            Real techniques, drills and meta breakdowns for every major
-            competitive game — plus squad rooms, group chats, a media corner
-            and gear the pros actually use.
-          </p>
-        </Reveal>
-        <Reveal delay={0.24}>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/games"
-              className="rounded-lg bg-neon px-6 py-3 font-bold text-void transition-all hover:shadow-[0_0_28px_rgba(255,122,26,0.5)]"
-            >
-              Browse game guides
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-lg border border-edge-bright px-6 py-3 font-bold text-white transition-colors hover:bg-white/5"
-            >
-              Join free
-            </Link>
-          </div>
-        </Reveal>
-        <Reveal delay={0.32}>
-          <div className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-faint">
-            <span>⚔ 200+ pro techniques</span>
-            <span>💬 Live squad rooms</span>
-            <span>⭐ GO PRO video courses</span>
-            <span>🖥 Gear & spec guides</span>
-          </div>
-        </Reveal>
-      </section>
+    <div className="bg-[#020203] text-white">
+      <ShowroomHero items={heroItems} />
+      <UniverseGrid tiles={tiles} />
+      <ProductRail
+        eyebrow="Garage lights"
+        title="The Diecast Universe"
+        copy="Miniature supercars, JDM machines and scale icons from the live catalogue."
+        products={automotive.slice(0, 4)}
+        href="/shop/category/diecast-model-cars"
+      />
+      <ProductRail
+        eyebrow="Character gallery"
+        title="The Anime Universe"
+        copy="Anime figures and character pieces presented with the atmosphere of a collector exhibition."
+        products={anime.slice(0, 4)}
+        href="/shop/category/anime-figures"
+      />
+      <ProductRail
+        eyebrow="Rare vault"
+        title="Limited editions"
+        copy="Low-production, hard-to-find or otherwise special pieces selected from the live published catalogue."
+        products={limited.length > 0 ? limited : published.slice(0, 4)}
+        href="/shop?sort=newest"
+      />
+      <ProductRail
+        eyebrow="Freshly unlocked"
+        title="New arrivals"
+        copy="The newest administrator-published products appear here automatically as soon as they go live."
+        products={newArrivals}
+        href="/shop?sort=newest"
+      />
 
-      {/* Marquee */}
-      <div className="relative overflow-hidden border-y border-edge bg-panel/60 py-3">
-        <div className="animate-marquee flex w-max items-center gap-8">
-          {TICKER.map((g, i) => (
-            <span
-              key={`${g.slug}-${i}`}
-              className="flex items-center gap-2 whitespace-nowrap text-sm font-bold tracking-wider text-mist"
-            >
-              <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ backgroundColor: g.accent }}
-              />
-              {g.name.toUpperCase()}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Games grid */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <Reveal>
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Pick your battlefield
-              </h2>
-              <p className="mt-2 text-mist">
-                Deep technique guides for every major competitive title.
-              </p>
-            </div>
-            <Link href="/games" className="hidden text-sm font-semibold text-neon hover:underline sm:block">
-              View all →
-            </Link>
-          </div>
-        </Reveal>
-        <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {GAMES.slice(0, 8).map((g) => (
-            <StaggerItem key={g.slug}>
-              <GameCard game={g} />
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
-
-      {/* Collectibles ecosystem */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <Reveal>
-          <div className="panel relative overflow-hidden p-6 sm:p-8">
-            <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-white/8 blur-[80px]" />
-            <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <span className="chip border-white/15 bg-white/5 text-white">New · collector ecosystem</span>
-                <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  FragForge Collectibles
-                </h2>
-                <p className="mt-2 max-w-2xl text-mist">
-                  A verified-inventory storefront, collector encyclopedias, moderated collector posts and public product comparison —
-                  integrated with the existing academy rather than replacing it.
-                </p>
-              </div>
-              <Link href="/shop" className="rounded-lg bg-white px-5 py-3 text-sm font-black text-void transition hover:bg-zinc-200">
-                Enter the storefront
-              </Link>
-            </div>
-            <Stagger className="relative mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                {
-                  href: "/shop",
-                  title: "Verified catalogue",
-                  body: "Customer-only selling prices, honest empty states, destination verification and no exposed supplier economics.",
-                },
-                {
-                  href: "/encyclopedia",
-                  title: "Collector encyclopedias",
-                  body: "Original automotive, anime and fictional-universe guides for careful collecting.",
-                },
-                {
-                  href: "/community",
-                  title: "Collector community",
-                  body: "Posts, comments and reports alongside the preserved squad rooms, groups and messages.",
-                },
-                {
-                  href: "/compare",
-                  title: "Public comparison",
-                  body: "Compare scale, manufacturer, availability, delivery evidence and customer price — never private costs.",
-                },
-              ].map((item) => (
-                <StaggerItem key={item.href}>
-                  <Link href={item.href} className="block h-full rounded-xl border border-edge bg-white/[0.03] p-5 transition hover:border-edge-bright hover:bg-white/[0.055]">
-                    <h3 className="font-extrabold text-white">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-mist">{item.body}</p>
-                    <span className="mt-4 inline-block text-sm font-bold text-neon">Open →</span>
-                  </Link>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* Features */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Built like a training camp
-          </h2>
-          <p className="mt-2 max-w-xl text-mist">
-            Not another wiki. Every guide is structured around what actually
-            wins fights at high rank.
-          </p>
-        </Reveal>
-        <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <StaggerItem key={f.title}>
-              <div className="panel panel-hover h-full p-6">
-                <span className="text-2xl">{f.icon}</span>
-                <h3 className="mt-3 font-bold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-mist">{f.body}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
-
-      {/* CTA */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <Reveal>
-          <div className="panel relative overflow-hidden p-10 text-center sm:p-16">
-            <div className="absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-neon/20 blur-[100px]" />
-            <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Stop guessing. Start climbing.
-            </h2>
-            <p className="relative mx-auto mt-3 max-w-lg text-mist">
-              Create a free account, link your game profiles and Discord, and
-              turn every session into deliberate practice.
+      <section className="relative overflow-hidden border-t border-white/10 px-4 py-20 sm:px-6">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,110,24,0.13),transparent_32%)]" />
+        <div className="relative mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.32em] text-orange-400">Built for real operation</p>
+            <h2 className="mt-3 text-4xl font-black tracking-[-0.04em] text-white sm:text-5xl">A luxury storefront with a practical control room.</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">
+              Customers get cinematic browsing, search, filters, cart, wishlist, checkout and order tracking. The owner gets a protected admin dashboard for product publishing, supplier URLs, private costs, margins, fulfilment status and analytics — all connected to the same database.
             </p>
-            <Link
-              href="/register"
-              className="relative mt-7 inline-block rounded-lg bg-neon px-8 py-3 font-bold text-void transition-all hover:shadow-[0_0_28px_rgba(255,122,26,0.5)]"
-            >
-              Create free account
-            </Link>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/admin" className="rounded-full bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.12em] text-black transition hover:bg-zinc-200">Open admin dashboard</Link>
+              <Link href="/shop" className="rounded-full border border-white/16 px-6 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:border-orange-400/70 hover:text-orange-200">Browse catalogue</Link>
+            </div>
           </div>
-        </Reveal>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              ["01", "Add product", "Upload imagery, enter verified supplier economics, save draft and publish."],
+              ["02", "Private profit", "Supplier cost, margin and supplier URL remain visible only inside admin."],
+              ["03", "Dropshipping workflow", "Order appears in admin, then the owner fulfils through the supplier manually."],
+              ["04", "International + Sri Lanka", "Destination-aware delivery messaging and LKR/USD customer display."],
+            ].map(([number, title, copy]) => (
+              <div key={number} className="rounded-3xl border border-white/10 bg-white/[0.035] p-5 backdrop-blur">
+                <p className="text-xs font-black tracking-[0.28em] text-orange-400">{number}</p>
+                <h3 className="mt-3 font-black text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-zinc-400">{copy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );

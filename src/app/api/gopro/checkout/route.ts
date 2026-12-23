@@ -27,7 +27,7 @@ export async function POST() {
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": "900",
     "line_items[0][price_data][recurring][interval]": "month",
-    "line_items[0][price_data][product_data][name]": "FragForge GO PRO",
+    "line_items[0][price_data][product_data][name]": "Tessaro GO PRO",
     "line_items[0][price_data][product_data][description]":
       "Pro video courses, VOD reviews and ranked climb programs for every game.",
     "line_items[0][price_data][product_data][tax_code]": "txcd_10000000",

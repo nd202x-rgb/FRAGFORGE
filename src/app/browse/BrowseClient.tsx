@@ -101,7 +101,7 @@ export function BrowseClient() {
         In-app <span className="text-glow-neon text-neon">browser</span>
       </h1>
       <p className="mt-3 max-w-2xl text-mist">
-        Search the web without leaving FragForge — Bing, SearXNG and Marginalia
+        Search the web without leaving Tessaro — Bing, SearXNG and Marginalia
         run in-page, private tabs leave no history.
       </p>
 

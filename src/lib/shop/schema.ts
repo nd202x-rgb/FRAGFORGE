@@ -654,7 +654,7 @@ const MIGRATIONS: Migration[] = [
       );
 
       -- Original editorial starter knowledge base. These entries are educational
-      -- text written for FragForge, not copied supplier or publisher material.
+      -- text written for Tessaro, not copied supplier or publisher material.
       INSERT OR IGNORE INTO encyclopedia_articles
         (slug, title, category, excerpt, body, status, author_user_id, published_at)
       VALUES
@@ -672,7 +672,7 @@ A diecast scale is a ratio comparing the model with the real vehicle. A 1:64 mod
 - 1:24 and 1:18: substantial display pieces that require much more shelf space.
 
 ## Choosing a scale
-Measure the display area first, then compare verified product dimensions when they are available. Because manufacturers do not always use scale consistently, FragForge leaves scale blank unless the supplier information has been verified by an administrator.
+Measure the display area first, then compare verified product dimensions when they are available. Because manufacturers do not always use scale consistently, Tessaro leaves scale blank unless the supplier information has been verified by an administrator.
 
 Brand and model names remain the property of their respective owners. This article is independent educational content.',
           'published',
@@ -694,7 +694,7 @@ The casting is the fundamental shape of the miniature. Look for believable panel
 - Base material and assembly quality.
 
 ## Authenticity and rights
-A famous vehicle name on a marketplace listing is not proof that the item is genuine or licensed. FragForge product approval requires administrator review of authenticity and intellectual-property risk before publication.
+A famous vehicle name on a marketplace listing is not proof that the item is genuine or licensed. Tessaro product approval requires administrator review of authenticity and intellectual-property risk before publication.
 
 This guide is original editorial information and does not certify any individual product.',
           'published',
@@ -716,7 +716,7 @@ This guide is original editorial information and does not certify any individual
 ## Quality is more than size
 Sculpt sharpness, paint boundaries, face accuracy, stability, packaging and licensing evidence are all important. A larger item is not automatically better, and a low supplier price is not a customer-facing measure of value.
 
-## Verification at FragForge
+## Verification at Tessaro
 Character, series and manufacturer claims must be reviewed before publication. Missing or uncertain facts remain blank rather than being guessed.',
           'published',
           NULL,
@@ -757,7 +757,7 @@ A fictional vehicle often carries story meaning beyond transportation. Design li
 - Is there credible licensing or authenticity evidence?
 
 ## Rights matter
-Presence in a marketplace does not prove permission to use a fictional brand or design. FragForge keeps authenticity and content-rights review separate from product visibility.',
+Presence in a marketplace does not prove permission to use a fictional brand or design. Tessaro keeps authenticity and content-rights review separate from product visibility.',
           'published',
           NULL,
           datetime('now')
@@ -778,7 +778,7 @@ Some replicas aim for exact proportions and markings. Others prioritize durabili
 - Packaging, certificates and licensing statements.
 
 ## Evidence before publication
-FragForge administrators must separate verified facts from seller claims. If scale, manufacturer or licensing status cannot be confirmed, the public catalogue should leave it blank or keep the product unpublished.
+Tessaro administrators must separate verified facts from seller claims. If scale, manufacturer or licensing status cannot be confirmed, the public catalogue should leave it blank or keep the product unpublished.
 
 All fictional universes, characters and vehicle names remain the property of their respective owners.',
           'published',
@@ -922,7 +922,7 @@ Condition descriptions should separate packaging, paint, wheels, axles, windows,
 Use diffuse light and capture defects directly. Do not hide edge chips, bent axles, crushed bubbles or decal damage through extreme angles or heavy editing.
 
 ## Grading is contextual
-Informal collector grading is not the same as professional authentication. FragForge product pages should rely on verified supplier and administrator evidence rather than exaggerated condition language.',
+Informal collector grading is not the same as professional authentication. Tessaro product pages should rely on verified supplier and administrator evidence rather than exaggerated condition language.',
           'published', NULL, datetime('now')
         ),
         (
@@ -955,7 +955,7 @@ Price, box printing or positive reviews alone do not prove that a figure is genu
 - Vague claims such as high quality version without traceable product identity.
 
 ## Risk-based review
-FragForge requires administrator authenticity review before publication. Rejected or uncertain products must not be presented as verified collectibles.',
+Tessaro requires administrator authenticity review before publication. Rejected or uncertain products must not be presented as verified collectibles.',
           'published', NULL, datetime('now')
         ),
         (
@@ -1015,7 +1015,7 @@ Accessory usefulness depends on exact dimensions and weight. A display case or s
 Acrylic clarity, UV exposure, adhesive quality, padding and base stability all affect long-term display. Packaging photographs alone may not reveal whether parts yellow, scratch or loosen.
 
 ## Verified use cases
-FragForge treats collectors accessories as a real catalogue category, not filler inventory. Products need verified dimensions, materials and compatibility notes before publication whenever those facts affect customer use.',
+Tessaro treats collectors accessories as a real catalogue category, not filler inventory. Products need verified dimensions, materials and compatibility notes before publication whenever those facts affect customer use.',
           'published', NULL, datetime('now')
         );
     `,

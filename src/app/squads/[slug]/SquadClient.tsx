@@ -301,7 +301,7 @@ export function SquadClient({
           ) : (
             <>
               <iframe
-                src={`https://meet.jit.si/${jitsiRoom}#config.prejoinPageEnabled=false&userInfo.displayName=${encodeURIComponent(username ?? "FragForge player")}`}
+                src={`https://meet.jit.si/${jitsiRoom}#config.prejoinPageEnabled=false&userInfo.displayName=${encodeURIComponent(username ?? "Tessaro player")}`}
                 allow="camera; microphone; display-capture; autoplay; clipboard-write"
                 className="h-[26rem] w-full rounded-lg border border-edge"
                 title={`${slug} voice and video room`}

@@ -157,7 +157,7 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
   if (/^(hi|hey|hello|yo|sup|hola|wassup|help)[\s!.]*$/i.test(q)) {
     return {
       reply:
-        "Hey! I'm FORGE AI — your guide to FragForge's game academy, collectibles shop, encyclopedia and communities. Ask me things like:\n\n• “How do I counter-strafe in Valorant?”\n• “Where are diecast collectibles?”\n• “How do I compare products?”\n• “Tekken punishment drills”\n• “Find me teammates for Apex”",
+        "Hey! I'm FORGE AI — your guide to Tessaro's game academy, collectibles shop, encyclopedia and communities. Ask me things like:\n\n• “How do I counter-strafe in Valorant?”\n• “Where are diecast collectibles?”\n• “How do I compare products?”\n• “Tekken punishment drills”\n• “Find me teammates for Apex”",
       links: [
         { label: "Shop collectibles", href: "/shop" },
         { label: "All games", href: "/games" },
@@ -224,7 +224,7 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
     && !hasAny("encyclopedia", "article", "articles", "community")
   ) {
     return {
-      reply: "The **Shop** is FragForge's premium collectibles catalogue for verified published products. You can search, filter, sort, open product detail galleries, choose variants, save a wishlist, compare products and add items to cart. Empty categories mean no verified inventory has been imported yet — the site does not invent products, stock or delivery claims.",
+      reply: "The **Shop** is Tessaro's premium collectibles catalogue for verified published products. You can search, filter, sort, open product detail galleries, choose variants, save a wishlist, compare products and add items to cart. Empty categories mean no verified inventory has been imported yet — the site does not invent products, stock or delivery claims.",
       links: [
         { label: "Shop collectibles", href: "/shop" },
         { label: "Cart", href: "/cart" },
@@ -236,7 +236,7 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
   // ---- encyclopedia / collector community ----
   if (hasAny("encyclopedia", "article", "articles", "knowledge", "guidebook") || phrase("learn about diecast") || phrase("anime encyclopedia")) {
     return {
-      reply: "The **Encyclopedia** contains FragForge's automotive, anime and fictional-universe reference articles. Use it for collector terminology, scale guidance, figure types and franchise context before researching products.",
+      reply: "The **Encyclopedia** contains Tessaro's automotive, anime and fictional-universe reference articles. Use it for collector terminology, scale guidance, figure types and franchise context before researching products.",
       links: [{ label: "Open encyclopedia", href: "/encyclopedia" }],
     };
   }
@@ -342,7 +342,7 @@ export async function answerQuery(rawQuery: string): Promise<AssistantReply> {
     if (games.length) {
       const g = GAME_BY_SLUG.get(games[0])!;
       return {
-        reply: `Join the official ${g.name} Discord: ${g.discord}\n\nYou can also link your Discord tag on the Connect page so FragForge players can find you.`,
+        reply: `Join the official ${g.name} Discord: ${g.discord}\n\nYou can also link your Discord tag on the Connect page so Tessaro players can find you.`,
         links: [
           { label: `${g.name} page`, href: `/games/${g.slug}` },
           { label: "Connect accounts", href: "/connect" },

@@ -709,7 +709,7 @@ export function upsertProductVariant(
   const parsed = variantEditSchema.parse(input);
   const supplierVariantIdNormalized = parsed.supplierVariantId?.trim().toLowerCase() ?? "";
   if (supplierVariantIdNormalized && parsed.sku.trim().toLowerCase()=== supplierVariantIdNormalized) {
-    throw new Error("The public SKU must be an independent FragForge identifier, not the supplier variant identifier");
+    throw new Error("The public SKU must be an independent Tessaro identifier, not the supplier variant identifier");
   }
   assertCustomerSafeText(parsed.sku, "variant SKU");
   assertCustomerSafeText(parsed.name, "variant name");

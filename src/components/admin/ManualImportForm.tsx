@@ -44,9 +44,27 @@ function parseAttributes(value: string): Record<string, string> {
 export function ManualImportForm({ categories }: { categories: Array<{ slug: string; name: string }> }) {
   const router = useRouter();
   const [destinationCount, setDestinationCount] = useState(1);
+  const [imagesText, setImagesText] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ productId: number; importJobId: number } | null>(null);
+
+
+  async function uploadProductImage(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      const response = await fetch("/api/admin/uploads/product-image", { method: "POST", body: form });
+      const body = (await response.json().catch(() => ({}))) as { error?: string; data?: { url?: string } };
+      if (!response.ok || !body.data?.url) throw new Error(body.error ?? "Image upload failed");
+      const alt = file.name.replace(/\.(jpe?g|png|webp)$/i, "").replace(/[-_]+/g, " ").trim() || "Product image";
+      setImagesText((current) => `${current}${current.trim() ? "\n" : ""}${body.data?.url}|${alt}`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Image upload failed");
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,7 +137,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
         verificationNotes: text(form.get("verificationNotes")),
         authenticityStatus: text(form.get("authenticityStatus")) || "unverified",
         authenticityNotes: text(form.get("authenticityNotes")),
-        images: parseLines(text(form.get("imagesText"))).map((line) => {
+        images: parseLines(imagesText).map((line) => {
           const [url, alt = ""] = line.split("|").map((part) => part.trim());
           return { url, alt };
         }),
@@ -283,7 +301,8 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <label>
             <span className="admin-label">Image URLs/paths, one per line: URL|alt text</span>
-            <textarea name="imagesText" rows={7} className="admin-textarea" placeholder={"/uploads/products/licensed-image.jpg|Front view"} />
+            <textarea name="imagesText" rows={7} className="admin-textarea" placeholder={"/uploads/products/licensed-image.jpg|Front view"} value={imagesText} onChange={(event) => setImagesText(event.target.value)} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="admin-input mt-2" onChange={(event) => void uploadProductImage(event.target.files?.[0])} />
             <p className="admin-muted mt-1 text-xs">Do not copy supplier images unless AliExpress/supplier authorization or licensing permits it. Publication remains blocked until rights are approved.</p>
           </label>
           <label>

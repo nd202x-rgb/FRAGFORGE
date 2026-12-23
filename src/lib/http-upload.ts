@@ -21,7 +21,7 @@ function headerValue(disposition: string, key: string): string | null {
 
 /**
  * Streaming-capped multipart parser for the small single-file forms used by
- * FragForge. Unlike request.formData(), bytes are rejected as they are read,
+ * Tessaro. Unlike request.formData(), bytes are rejected as they are read,
  * so chunked/no-content-length bodies cannot bypass the hard cap.
  */
 export async function readBoundedMultipart(
