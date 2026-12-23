@@ -26,9 +26,9 @@ const paymentSources = readdirSync(path.join(repo, "src/lib/shop/payments"))
   .filter((file) => file.endsWith(".ts"))
   .map((file) => `src/lib/shop/payments/${file}`);
 run(
-  process.platform === "win32" ? "npx.cmd" : "npx",
+  process.execPath,
   [
-    "tsc",
+    path.join(repo, "node_modules/typescript/bin/tsc"),
     "src/lib/db.ts",
     "src/lib/auth.ts",
     ...shopSources,
