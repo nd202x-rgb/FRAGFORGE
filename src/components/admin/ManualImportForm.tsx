@@ -44,6 +44,7 @@ function parseAttributes(value: string): Record<string, string> {
 export function ManualImportForm({ categories }: { categories: Array<{ slug: string; name: string }> }) {
   const router = useRouter();
   const [destinationCount, setDestinationCount] = useState(1);
+  const [formInstance, setFormInstance] = useState(0);
   const [imagesText, setImagesText] = useState("");
   const [uploadingCount, setUploadingCount] = useState(0);
   const [pending, setPending] = useState(false);
@@ -169,6 +170,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
       formElement.reset();
       setImagesText("");
       setDestinationCount(1);
+      setFormInstance((current) => current + 1);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Import failed");
@@ -178,7 +180,7 @@ export function ManualImportForm({ categories }: { categories: Array<{ slug: str
   }
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <form key={formInstance} onSubmit={submit} className="space-y-6">
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">{error}</div>}
       {success && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
