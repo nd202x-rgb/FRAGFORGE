@@ -114,7 +114,10 @@ export default async function Home() {
 
   const automotive = published.filter((product) => productMatches(product, [/diecast/, /miniature/, /hot-wheels/, /lamborghini/, /ferrari/, /porsche/, /bugatti/, /nissan/, /toyota/, /dodge/, /nascar/]));
   const anime = published.filter((product) => productMatches(product, [/anime/, /figure/, /hatsune/, /miku/, /vocaloid/, /dragon-ball/, /one-piece/]));
-  const limited = published.filter((product) => product.variants.some((variant) => variant.stockStatus === "limited"));
+  const limited = published.filter((product) =>
+    product.variants.some((variant) => variant.stockStatus === "limited") ||
+    productMatches(product, [/limited edition/, /limited run/, /limited production/]),
+  );
   const newArrivals = published.slice(0, 4);
 
   const tiles: UniverseTile[] = [
