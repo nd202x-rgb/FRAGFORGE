@@ -603,6 +603,8 @@ body {
   color: #fafafa !important;
 }
 
+.store-shell .text-zinc-800 { color: #e4e4e7 !important; }
+
 .store-shell .text-zinc-400 { color: #71717a !important; }
 
 .store-shell .store-button {
@@ -639,6 +641,7 @@ body {
 }
 
 .store-shell .border-zinc-950\/10,
+.store-shell .border-zinc-950\/8,
 .store-shell .border-zinc-950\/5,
 .store-shell .border-zinc-200,
 .store-shell .border-zinc-100 {
