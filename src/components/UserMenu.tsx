@@ -22,6 +22,7 @@ export function UserMenu({ username, avatar, role, pro, admin }: { username: str
     await fetch("/api/auth/logout", { method: "POST" });
     setOpen(false);
     router.refresh();
+    window.location.reload();
   };
 
   return (
